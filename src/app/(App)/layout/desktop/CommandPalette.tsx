@@ -58,7 +58,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
     const go = (href: string) => () => router.push(href);
     const term = q.trim();
     const link = searchLink(term);
-    const nav = [...navSections(Boolean(me?.user)).flatMap((s) => s.items), D_SETTINGS].map<Cmd>((n) => {
+    const nav = [...navSections(Boolean(me?.user), Boolean(me?.user?.isAdmin)).flatMap((s) => s.items), D_SETTINGS].map<Cmd>((n) => {
       const Icon = n.icon;
       const key = shortcutOf(n.href);
       return {

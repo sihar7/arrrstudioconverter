@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut, NavArrowDown, ShieldCheck } from "iconoir-react";
-import { SfClock, SfCrown, SfGear, SfLock } from "@/components/icons/SfIcons";
+import { SfClock, SfCrown, SfFilmStack, SfGear, SfLock } from "@/components/icons/SfIcons";
 import AppIcon from "@/components/ui/AppIcon";
 import { useLogoutMutation, useMeQuery } from "@/store/api/baseApi";
 import { useAppSelector } from "@/store/hooks";
@@ -186,6 +186,12 @@ export default function UserMenu({ placement = "down", full = false }: { placeme
                 <SfLock filled />
               </AppIcon>
               {t.nav.obfuscator}
+            </Link>
+            <Link role="menuitem" href="/gif-led" className={item} onClick={() => setOpen(false)}>
+              <AppIcon tone="orange" size={28}>
+                <SfFilmStack filled />
+              </AppIcon>
+              {t.nav.gifLed}
             </Link>
             <Link role="menuitem" href="/admin" className={item} onClick={() => setOpen(false)}>
               <AppIcon tone="indigo" size={28}>

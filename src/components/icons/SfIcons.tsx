@@ -95,6 +95,17 @@ export function SfSpoof(p: SfIconProps) {
   );
 }
 
+/** film.stack — GIF ke Roblox (layar LED: bingkai frame bertumpuk) */
+export function SfFilmStack(p: SfIconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M7 3.6h10M5 6.2h14" />
+      <rect x="3.5" y="9" width="17" height="11.4" rx="3" fill={p.filled ? "currentColor" : "none"} fillOpacity={p.filled ? 0.22 : 0} />
+      <path d="M10.4 12.4v4.6l4-2.3Z" fill="currentColor" stroke="none" />
+    </Svg>
+  );
+}
+
 /** cube.transparent — Skybox (kubus 6 sisi) */
 export function SfCube(p: SfIconProps) {
   return (

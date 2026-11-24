@@ -22,6 +22,7 @@ const TITLES: Record<string, string> = {
   "/settings": "settings",
   "/pricing": "pricing",
   "/obfuscator": "obfuscator",
+  "/gif-led": "gifLed",
   "/download": "downloadApp",
 };
 

@@ -30,10 +30,10 @@ export default function Sidebar({ rail, onToggleRail, onOpenPalette }: Props) {
   const { t, lang } = useT();
   const { data: me } = useMeQuery();
   const member = Boolean(me?.user);
-  const sections = navSections(member);
+  const sections = navSections(member, Boolean(me?.user?.isAdmin));
   const all = [...sections.flatMap((s) => s.items), D_SETTINGS];
   const activeHref = all.find((n) => pathname.startsWith(n.href))?.href;
-  const labels = { studio: t.nav.studio, images: t.nav.images, shelf: t.desktop.shelf };
+  const labels = { studio: t.nav.studio, images: t.nav.images, shelf: t.desktop.shelf, admin: t.nav.adminTools };
 
   // Pill aktif ditulis langsung ke DOM (tanpa render ulang); ukur ulang saat isi berubah (login, bahasa, rail)
   const navRef = useRef<HTMLElement>(null);
