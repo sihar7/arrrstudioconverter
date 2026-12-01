@@ -22,8 +22,8 @@ export function useHistoryActions() {
   const [checking, setChecking] = useState(false);
 
   const errMsg = useCallback(
-    (e: unknown) => (e instanceof ApiError ? (e.code === "NETWORK" ? t.toast.network : e.message) : String(e)),
-    [t],
+    (e: unknown) => (e instanceof ApiError ? e.message : String(e)),
+    [],
   );
   const refresh = useCallback(() => dispatch(baseApi.util.invalidateTags(["History"])), [dispatch]);
 

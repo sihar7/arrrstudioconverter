@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { BadgeCheck, Calendar, Group, Key, OpenNewWindow, User } from "iconoir-react";
+import { BadgeCheck, Calendar, Group, OpenNewWindow, User } from "iconoir-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setAccountMeta } from "@/store/slices/robloxSlice";
 import { useMeQuery, useRobloxProfileQuery } from "@/store/api/baseApi";
@@ -96,18 +96,13 @@ export default function RobloxProfileCard() {
       {/* Meta chips */}
       {p && (
         <div className="flex flex-wrap items-center gap-2 border-t border-line/60 px-4 py-3 sm:px-5">
-          <Chip>
-            <span className="font-mono">ID {p.id}</span>
-          </Chip>
+          {/* ID sudah ada di kolom ID User/Grup; status API key di hasil "Cek API key" → tidak diulang di sini */}
           {p.memberCount != null && <Chip>{f(s.profileMembers, { n: p.memberCount.toLocaleString(lang) })}</Chip>}
           {p.created && (
             <Chip>
               <Calendar width={13} height={13} /> {f(s.profileSince, { year: new Date(p.created).getFullYear() })}
             </Chip>
           )}
-          <Chip tone={r.keyCheck?.ok ? "ok" : "neutral"}>
-            <Key width={13} height={13} /> {r.keyCheck?.ok ? s.profileKeyOk : s.profileKeyCheck}
-          </Chip>
           <a
             href={profileUrl}
             target="_blank"

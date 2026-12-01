@@ -1268,3 +1268,14 @@ html[data-theme="light"] .lcd:hover {
   accent-color: var(--accent);
   cursor: pointer;
 }
+
+/* Ikon status berganti (mis. + → ✓ "sudah di antrean"): muncul dengan pegas kecil */
+.pop-in {
+  animation: pop-in 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes pop-in {
+  from {
+    scale: 0.5;
+    opacity: 0;
+  }
+}

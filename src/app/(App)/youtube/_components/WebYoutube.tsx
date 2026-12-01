@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import {
   Bookmark,
   BookmarkSolid,
+  Check,
   ClockRotateRight,
   Compass,
   Eye,
@@ -19,6 +20,7 @@ import {
   Xmark,
 } from "iconoir-react";
 import { useT } from "@/hooks/useT";
+import { useAppSelector } from "@/store/hooks";
 import { useToast } from "@/hooks/useToast";
 import { cn, copyText, formatDuration } from "@/lib/utils";
 import { useYtLibrary, ytLibrary, type WatchedVideo } from "@/lib/ytLibrary";
@@ -669,6 +671,8 @@ function ResultCard({
 }) {
   const { t, f } = useT();
   const y = t.youtube;
+  // Sudah di antrean → tombol + berubah jadi centang (klik lagi tetap aman: antrean menolak duplikat)
+  const queued = useAppSelector((s) => s.converter.items.some((i) => i.videoId === video.videoId && !i.clip));
   return (
     <li className="rise group/card relative flex flex-col gap-3" style={{ animationDelay: `${Math.min(index, 11) * 35}ms` }}>
       <button
@@ -738,7 +742,14 @@ function ResultCard({
           onClick={onSave}
           className={cn("-mt-1", saved ? "text-fg" : "")}
         />
-        <IconButton size="sm" label={y.add} icon={<Plus width={18} height={18} strokeWidth={2.2} />} onClick={onAdd} className="-mt-1 bg-fg/[0.07] hover:bg-fg/[0.12]" />
+        <IconButton
+          size="sm"
+          label={queued ? y.inQueue : y.add}
+          aria-pressed={queued}
+          icon={queued ? <Check width={18} height={18} strokeWidth={2.4} className="pop-in" /> : <Plus width={18} height={18} strokeWidth={2.2} />}
+          onClick={onAdd}
+          className={cn("-mt-1", queued ? "bg-ok/15 text-ok hover:bg-ok/20" : "bg-fg/[0.07] hover:bg-fg/[0.12]")}
+        />
       </div>
     </li>
   );

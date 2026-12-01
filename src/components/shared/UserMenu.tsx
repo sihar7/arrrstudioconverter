@@ -5,11 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut, NavArrowDown, ShieldCheck } from "iconoir-react";
-import { SfClock, SfCrown, SfFilmStack, SfGear, SfLock } from "@/components/icons/SfIcons";
+import { SfCrown, SfFilmStack, SfLock } from "@/components/icons/SfIcons";
 import AppIcon from "@/components/ui/AppIcon";
 import { useLogoutMutation, useMeQuery } from "@/store/api/baseApi";
-import { useAppSelector } from "@/store/hooks";
-import { AccountMenuList } from "./RobloxAccounts";
 import { useT } from "@/hooks/useT";
 import { ButtonLink } from "@/components/ui/Button";
 import Skeleton from "@/components/ui/Skeleton";
@@ -43,21 +41,24 @@ export function useQuotaText() {
   return { left, limit, low: left <= 1, short: f(short, vars), long: [f(long, vars), reset].filter(Boolean).join(" · "), reset };
 }
 
-/** Sisa token: guest (x/3 gratis) atau user login (x/5 token); admin tanpa batas → disembunyikan */
-export function QuotaPill() {
+/** Sisa token: guest (x/3 gratis) atau user login (x/5 token); admin tanpa batas → disembunyikan. Klik → Harga (tamu: Masuk) */
+export function QuotaPill({ className }: { className?: string } = {}) {
   const q = useQuotaText();
+  const { data } = useMeQuery();
   if (!q) return null;
   return (
-    <span
+    <Link
+      href={data?.user ? "/pricing" : "/login"}
       title={q.long}
       className={cn(
-        "inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[12.5px] font-semibold",
-        q.low ? "bg-warn/12 text-warn" : "bg-tonal text-on-tonal",
+        "inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[12.5px] font-semibold transition-[background-color,scale] duration-150 active:scale-[0.96]",
+        q.low ? "bg-warn/12 text-warn hover:bg-warn/20" : "bg-tonal text-on-tonal hover:brightness-110",
+        className,
       )}
     >
       <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
       {q.short}
-    </span>
+    </Link>
   );
 }
 
@@ -69,7 +70,6 @@ export default function UserMenu({ placement = "down", full = false }: { placeme
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { t, f, lang } = useT();
-  const robloxAccounts = useAppSelector((s) => s.roblox.accounts.length);
 
   useEffect(() => {
     if (!open) return;
@@ -113,7 +113,7 @@ export default function UserMenu({ placement = "down", full = false }: { placeme
         {full ? (
           <span className="min-w-0 flex-1 leading-tight">
             <span className="block truncate text-[13px] font-semibold">{u.displayName}</span>
-            <span className="block truncate text-[11.5px] text-fg-3">{t.plan.names[(data.plan ?? { id: "free" as const }).id]}</span>
+            <span className="block truncate text-[11.5px] text-fg-3">@{u.username}</span>
           </span>
         ) : placement === "down" ? (
           <span className="hidden max-w-[120px] truncate text-[13px] font-semibold xl:block">{u.displayName}</span>
@@ -158,26 +158,6 @@ export default function UserMenu({ placement = "down", full = false }: { placeme
             </AppIcon>
           )}
         </Link>
-        {robloxAccounts > 1 && (
-          <>
-            <div className="my-1.5 h-px bg-line" />
-            <p className="caps px-3 pb-1 pt-1.5 text-[10px] text-fg-3">{t.settings.accounts}</p>
-            <AccountMenuList itemClass={item} onPicked={() => setOpen(false)} />
-          </>
-        )}
-        <div className="my-1.5 h-px bg-line" />
-        <Link role="menuitem" href="/history" className={item} onClick={() => setOpen(false)}>
-          <AppIcon tone="blue" size={28}>
-            <SfClock filled />
-          </AppIcon>
-          {t.nav.history}
-        </Link>
-        <Link role="menuitem" href="/settings" className={item} onClick={() => setOpen(false)}>
-          <AppIcon tone="gray" size={28}>
-            <SfGear filled />
-          </AppIcon>
-          {t.nav.settings}
-        </Link>
         {u.isAdmin && (
           <>
             <div className="my-1.5 h-px bg-line" />
@@ -187,12 +167,14 @@ export default function UserMenu({ placement = "down", full = false }: { placeme
               </AppIcon>
               {t.nav.obfuscator}
             </Link>
-            <Link role="menuitem" href="/gif-led" className={item} onClick={() => setOpen(false)}>
-              <AppIcon tone="orange" size={28}>
-                <SfFilmStack filled />
-              </AppIcon>
-              {t.nav.gifLed}
-            </Link>
+            {!full && (
+              <Link role="menuitem" href="/gif-led" className={item} onClick={() => setOpen(false)}>
+                <AppIcon tone="orange" size={28}>
+                  <SfFilmStack filled />
+                </AppIcon>
+                {t.nav.gifLed}
+              </Link>
+            )}
             <Link role="menuitem" href="/admin" className={item} onClick={() => setOpen(false)}>
               <AppIcon tone="indigo" size={28}>
                 <ShieldCheck width={16} height={16} strokeWidth={2} />

@@ -5,7 +5,6 @@ import { useAppDispatch, useAppStore } from "@/store/hooks";
 import { addItems } from "@/store/slices/converterSlice";
 import { queueNotice } from "@/store/slices/toastSlice";
 import { ApiError } from "@/lib/utils";
-import { useT } from "@/hooks/useT";
 import { useToast } from "@/hooks/useToast";
 import { fetchInfo } from "../../converter/_service/converter.service";
 import type { VideoInfo } from "@/type/converter";
@@ -18,7 +17,6 @@ export function useQuickAdd() {
   const dispatch = useAppDispatch();
   const store = useAppStore();
   const toast = useToast();
-  const { t } = useT();
   const [busy, setBusy] = useState(false);
 
   const addVideo = useCallback(
@@ -40,12 +38,12 @@ export function useQuickAdd() {
         const res = await fetchInfo(url);
         if (res.type === "video") addVideo(res.video);
       } catch (e) {
-        toast(e instanceof ApiError ? (e.code === "NETWORK" ? t.toast.network : e.message) : String(e), "err");
+        toast(e instanceof ApiError ? e.message : String(e), "err");
       } finally {
         setBusy(false);
       }
     },
-    [addVideo, toast, t],
+    [addVideo, toast],
   );
 
   return { add, addVideo, busy };

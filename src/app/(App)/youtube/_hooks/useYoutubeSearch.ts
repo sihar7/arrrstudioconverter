@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ApiError } from "@/lib/utils";
-import { useT } from "@/hooks/useT";
 import { searchYoutube } from "../_service/youtube.service";
 import { DEFAULT_FILTERS, matchesVersion, type SearchFilters, type SearchVideo } from "../_types/youtube.type";
 
@@ -12,7 +11,6 @@ const AUTO_FILL = 4;
 
 /** Pencarian YouTube + halaman berikutnya; permintaan lama dibatalkan saat kata kunci berganti */
 export function useYoutubeSearch() {
-  const { t } = useT();
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<SearchVideo[]>([]);
   const [next, setNext] = useState<string | null>(null);
@@ -28,9 +26,9 @@ export function useYoutubeSearch() {
   const fail = useCallback(
     (e: unknown) => {
       if ((e as Error).name === "AbortError") return;
-      setError(e instanceof ApiError ? (e.code === "NETWORK" ? t.toast.network : e.message) : String(e));
+      setError(e instanceof ApiError ? e.message : String(e));
     },
-    [t],
+    [],
   );
 
   const search = useCallback(

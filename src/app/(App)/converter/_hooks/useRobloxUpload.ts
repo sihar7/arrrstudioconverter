@@ -89,10 +89,10 @@ export function useRobloxUpload() {
           dispatch(baseApi.util.invalidateTags(["History"]));
         }
       } catch (e) {
-        mark({ status: "error", error: e instanceof ApiError ? (e.code === "NETWORK" ? t.toast.network : e.message) : String(e) });
+        mark({ status: "error", error: e instanceof ApiError ? e.message : String(e) });
       }
     },
-    [dispatch, store, t],
+    [dispatch, store],
   );
 
   const pollOnce = useCallback(
@@ -162,7 +162,7 @@ export function useRobloxUpload() {
         }
         return true;
       } catch (e) {
-        const msg = e instanceof ApiError ? (e.code === "NETWORK" ? t.toast.network : e.message) : String(e);
+        const msg = e instanceof ApiError ? e.message : String(e);
         dispatch(uploadUpdated({ key: item.key, upload: { status: "error", error: msg } }));
         if (!quiet) toast(msg, "err");
         return false;

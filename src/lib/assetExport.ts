@@ -21,6 +21,31 @@ export interface ExportRow {
    * undefined = tidak diketahui (mis. Audio saya) → kolomnya tidak ikut diekspor
    */
   playbackSpeed?: number;
+  /** Waktu upload ke Roblox (epoch ms, Riwayat) — untuk pilihan Hari ini / Kemarin / 7 hari */
+  at?: number | null;
+  /** Tanggal dibuat dari inventory Roblox (ISO, Audio saya) — dipakai bila `at` tidak ada */
+  created?: string | null;
+}
+
+export type ExportRange = "all" | "today" | "yesterday" | "week";
+
+/** Waktu aset (ms) atau null bila tidak diketahui */
+export function rowTime(r: ExportRow): number | null {
+  if (typeof r.at === "number" && r.at > 0) return r.at;
+  const t = r.created ? Date.parse(r.created) : Number.NaN;
+  return Number.isFinite(t) ? t : null;
+}
+
+/** Saring menurut hari kalender lokal: hari ini, kemarin, atau 7 hari terakhir (termasuk hari ini) */
+export function inRange(r: ExportRow, range: ExportRange, now = new Date()): boolean {
+  if (range === "all") return true;
+  const t = rowTime(r);
+  if (t == null) return false;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const day = 86_400_000;
+  if (range === "today") return t >= today;
+  if (range === "yesterday") return t >= today - day && t < today;
+  return t >= today - 6 * day;
 }
 
 const MIME: Record<ExportFormat, string> = {

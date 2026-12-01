@@ -139,15 +139,16 @@ export default function Header({ overlay = false }: { overlay?: boolean }) {
 
           {/* Kanan: utilitas & akun */}
           <div className="flex items-center justify-end gap-1">
-            <span className="hidden xl:contents">
-              <QuotaPill />
-            </span>
+            <QuotaPill className="max-sm:h-7 max-sm:px-2.5 max-sm:text-[12px]" />
             <DownloadAppButton active={pathname.startsWith("/download")} />
-            <LangToggle />
-            <ThemeToggle />
+            {/* < xl: tema & bahasa ada di panel menu (header HP tetap lega) */}
+            <span className="hidden xl:contents">
+              <LangToggle />
+              <ThemeToggle />
+            </span>
             <span aria-hidden="true" className="mx-1.5 hidden h-5 w-px bg-line sm:block" />
             <UserMenu />
-            <MobileMenu activeHref={activeHref} items={items} />
+            <MobileMenu activeHref={activeHref} items={items} tabbed={TAB_NAV.map((n) => n.href)} />
           </div>
         </div>
       </header>

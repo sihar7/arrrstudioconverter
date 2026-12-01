@@ -17,7 +17,7 @@ import SourceCard from "./SourceCard";
 import QueueCard from "./QueueCard";
 import SettingsPanel from "./SettingsPanel";
 import StatsBar from "./StatsBar";
-import StepGuide, { STEP_TARGETS } from "./StepGuide";
+import { STEP_TARGETS } from "./StepGuide";
 import ProductTour from "@/components/shared/ProductTour";
 import Button from "@/components/ui/Button";
 import { useAddSource } from "../_hooks/useAddSource";
@@ -176,8 +176,8 @@ export default function ConverterScreen() {
         title={t.converter.title}
         sub={t.converter.sub}
         actions={
+          // Langkah 1–3 sudah bernomor di kartu Sumber/Suara/Antrean → stepper di header tidak diulang
           <div className="flex items-center gap-1 desk:hidden">
-            <StepGuide />
             <Button size="sm" variant="ghost" icon={<HelpCircle width={16} height={16} />} onClick={() => setTour(true)}>
               {t.converter.tour.open}
             </Button>

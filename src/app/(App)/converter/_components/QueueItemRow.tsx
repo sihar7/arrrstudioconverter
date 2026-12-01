@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Check, Copy, Download, NavArrowDown, NavArrowUp, Pause, Play, Refresh, Scissor, Upload, WarningTriangle, Xmark } from "iconoir-react";
 import { isRunning, type ItemStatus, type QueueItem } from "@/store/slices/converterSlice";
 import { cn, copyText, formatBytes, formatClock, formatDuration } from "@/lib/utils";
+import { explainServerMessage } from "@/lib/explainError";
 import { useT } from "@/hooks/useT";
 import { useToast } from "@/hooks/useToast";
 import Button from "@/components/ui/Button";
@@ -159,7 +160,7 @@ function QueueItemRow({ item, playing, uploadBlock, selectable, selectIndex, can
           {running && <RunningStatus item={item} />}
           {item.status === "error" && (
             <p className="flex items-start gap-1.5 text-[13px] text-err" role="alert">
-              <WarningTriangle width={14} height={14} className="mt-0.5 shrink-0" /> {item.error}
+              <WarningTriangle width={14} height={14} className="mt-0.5 shrink-0" /> {explainServerMessage(item.error ?? "")}
             </p>
           )}
           {done && (

@@ -14,6 +14,28 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-01-clear-errors",
+    date: "2026-12-01",
+    text: {
+      id: {
+        title: "Pesan error kini menjelaskan sebabnya",
+        body: [
+          "Saat server ARR sedang dinyalakan ulang (mis. sesudah update), muncul kartu yang bilang begitu, berapa lama sudah menunggu, dan berubah jadi \"Server aktif lagi\" begitu pulih — tidak perlu muat ulang halaman.",
+          "Internet kamu putus? Kartunya bilang itu, bukan \"server error\".",
+          "Convert YouTube gagal kini dijelaskan: YouTube menolak server, perkiraan pulih 5–30 menit, dan apa yang bisa kamu lakukan sementara.",
+        ],
+      },
+      en: {
+        title: "Error messages now explain the cause",
+        body: [
+          "When the ARR server is restarting (e.g. after an update), a card says so, shows how long you've waited, and turns into \"The server is back\" once it recovers — no reload needed.",
+          "Lost your internet? The card says that instead of \"server error\".",
+          "Failed YouTube converts now explain why: YouTube is refusing our server, it usually recovers in 5–30 minutes, and what you can do meanwhile.",
+        ],
+      },
+    },
+  },
+  {
     // id lama dipertahankan (aturan: id tidak diubah) supaya yang sudah melihatnya tidak dimunculkan lagi
     id: "2026-11-15-lyrics-api",
     date: "2026-11-15",

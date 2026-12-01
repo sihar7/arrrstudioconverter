@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, NavArrowRight, Xmark } from "iconoir-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/hooks/useT";
-import { QuotaPill } from "@/components/shared/UserMenu";
+import { LangToggle, ThemeToggle } from "@/components/shared/PrefToggles";
 import IconButton from "@/components/ui/IconButton";
 import AppIcon from "@/components/ui/AppIcon";
 import { NAV, type NavItem } from "./Header";
@@ -15,7 +15,16 @@ import { NAV, type NavItem } from "./Header";
  * Menu navigasi HP (< xl): panel turun dari atas berisi tujuan utama + deskripsi singkat.
  * <dialog> modal → fokus terkunci, Esc menutup; tertutup otomatis saat pindah halaman.
  */
-export default function MobileMenu({ activeHref, items = NAV }: { activeHref?: string; items?: readonly NavItem[] }) {
+export default function MobileMenu({
+  activeHref,
+  items = NAV,
+  tabbed = [],
+}: {
+  activeHref?: string;
+  items?: readonly NavItem[];
+  /** Tujuan yang sudah ada di tab bar bawah → disembunyikan di sini selama tab bar tampil (tidak dobel) */
+  tabbed?: readonly string[];
+}) {
   const { t } = useT();
   const pathname = usePathname();
   const ref = useRef<HTMLDialogElement>(null);
@@ -55,7 +64,8 @@ export default function MobileMenu({ activeHref, items = NAV }: { activeHref?: s
         <div className="flex items-center justify-between gap-3 border-b border-line/70 py-2 pl-5 pr-2">
           <span className="caps text-[11px] text-fg-3">{t.nav.menu}</span>
           <div className="flex items-center gap-1">
-            <QuotaPill />
+            <LangToggle />
+            <ThemeToggle />
             <IconButton label={t.common.close} icon={<Xmark width={18} height={18} />} onClick={() => setOpen(false)} />
           </div>
         </div>
@@ -64,7 +74,11 @@ export default function MobileMenu({ activeHref, items = NAV }: { activeHref?: s
           {items.map(({ href, key, icon: Icon, tone }, i) => {
             const active = href === activeHref;
             return (
-              <li key={href} className="menu-item group/row relative" style={{ animationDelay: `${40 + i * 35}ms` }}>
+              <li
+                key={href}
+                className={cn("menu-item group/row relative", tabbed.includes(href) && "hidden tabless:list-item")}
+                style={{ animationDelay: `${40 + i * 35}ms` }}
+              >
                 <Link
                   href={href}
                   aria-current={active ? "page" : undefined}

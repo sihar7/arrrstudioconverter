@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppStore } from "@/store/hooks";
 import { addItems, type QueueInput } from "@/store/slices/converterSlice";
 import { ApiError } from "@/lib/utils";
@@ -81,7 +81,7 @@ export function useAddSource() {
           }
         } catch (e) {
           invalid++;
-          lastError = e instanceof ApiError ? (e.code === "NETWORK" ? t.toast.network : e.message) : String(e);
+          lastError = e instanceof ApiError ? e.message : String(e);
         }
       }
     };
@@ -123,6 +123,21 @@ export function useAddSource() {
       setLoadingPlaylist(false);
     }
   }, [suggestion, dispatch, toast, t, f]);
+
+  // Link dari kolom di landing (/converter?link=…) → langsung masuk antrean sekali, lalu URL dibersihkan
+  const submitRef = useRef(submit);
+  useEffect(() => {
+    submitRef.current = submit;
+  }, [submit]);
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const link = url.searchParams.get("link");
+    if (!link) return;
+    url.searchParams.delete("link");
+    window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    const id = setTimeout(() => void submitRef.current(link.slice(0, 2000)), 0);
+    return () => clearTimeout(id);
+  }, []);
 
   return { value, setValue, busy, error, setError, submit, suggestion, dismissSuggestion: () => setSuggestion(null), addPlaylist, loadingPlaylist };
 }

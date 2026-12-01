@@ -10,6 +10,7 @@ import DesktopLoginGuard from "@/components/shared/DesktopLoginGuard";
 import TrackMetaSync from "@/components/shared/TrackMetaSync";
 import UpdateWatcher from "@/components/shared/UpdateWatcher";
 import WhatsNew from "@/components/shared/WhatsNew";
+import ServerWatcher from "@/components/shared/ServerWatcher";
 
 /** Terapkan tema & bahasa ke <html> setiap preferensi berubah */
 function HtmlSync() {
@@ -31,6 +32,7 @@ export default function Providers({ children }: { children: ReactNode }) {
       {children}
       <Toaster />
       <UpdateWatcher />
+      <ServerWatcher />
       <WhatsNew />
       <TrackMetaSync />
       <CookieConsent />

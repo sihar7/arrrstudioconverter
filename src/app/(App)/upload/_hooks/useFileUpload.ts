@@ -169,8 +169,8 @@ export function useFileUpload() {
   const rename = useCallback((key: string, name: string) => patch(key, { name }), [patch]);
 
   const errText = useCallback(
-    (e: unknown) => (e instanceof ApiError ? (e.code === "NETWORK" ? t.toast.network : e.message) : String((e as Error)?.message ?? e)),
-    [t],
+    (e: unknown) => (e instanceof ApiError ? e.message : String((e as Error)?.message ?? e)),
+    [],
   );
 
   /** Satu file: kirim ke server (sekali saja — ulangi memakai fileId yang sama) → Roblox → tunggu asset ID */

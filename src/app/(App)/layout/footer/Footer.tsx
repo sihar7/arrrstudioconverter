@@ -8,7 +8,6 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { getDesktop } from "@/type/desktop";
 import { cn } from "@/lib/utils";
 import { LogoMark } from "@/components/shared/Logo";
-import { LangToggle, ThemeToggle } from "@/components/shared/PrefToggles";
 import { NAV } from "../header/Header";
 
 /**
@@ -34,7 +33,7 @@ export default function Footer({ withTabBar = false }: { withTabBar?: boolean })
         className="forged absolute inset-0 -z-10 opacity-60 [mask-image:radial-gradient(90%_80%_at_50%_120%,#000_0%,transparent_75%)]"
       />
       <div className="mx-auto max-w-[var(--wrap)] px-4 sm:px-8">
-        <div className="grid gap-12 py-16 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-8 lg:py-20">
+        <div className="grid gap-12 py-16 md:grid-cols-[1.6fr_1fr_1fr] md:gap-8 lg:py-20">
           <div className="max-w-sm">
             <Link href="/" className="inline-flex items-center gap-3" aria-label="ARRR Studio Converter">
               <LogoMark size={40} />
@@ -77,31 +76,9 @@ export default function Footer({ withTabBar = false }: { withTabBar?: boolean })
                   Website <ArrowUpRight width={13} height={13} aria-hidden="true" />
                 </a>
               </li>
-              <li>
-                <a href={Url.arrDiscord} target="_blank" rel="noreferrer" className={cn(link, "inline-flex items-center gap-1")}>
-                  Discord <ArrowUpRight width={13} height={13} aria-hidden="true" />
-                </a>
-              </li>
             </ul>
           </nav>
 
-          <div>
-            <p className={col}>{f.prefs}</p>
-            <dl className="mt-4 flex flex-col gap-2">
-              <div className="flex items-center justify-between gap-4 border-b border-line/60 pb-2">
-                <dt className="text-[14px] text-fg-2">{f.language}</dt>
-                <dd>
-                  <LangToggle />
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-[14px] text-fg-2">{f.theme}</dt>
-                <dd>
-                  <ThemeToggle />
-                </dd>
-              </div>
-            </dl>
-          </div>
         </div>
 
         <hr className="engrave" />

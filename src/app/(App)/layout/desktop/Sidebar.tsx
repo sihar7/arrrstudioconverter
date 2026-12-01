@@ -184,13 +184,14 @@ function QuotaMeter({ rail }: { rail: boolean }) {
   const pct = limit ? Math.max(0, Math.min(1, left / limit)) : 0;
   if (rail) {
     return (
-      <span title={q.long} className={cn("mx-auto mb-1 text-[11px] font-semibold tabular-nums", low ? "text-warn" : "text-fg-3")}>
+      <Link href="/pricing" title={q.long} className={cn("mx-auto mb-1 rounded-full px-1.5 text-[11px] font-semibold tabular-nums transition-colors hover:bg-fg/[0.07]", low ? "text-warn" : "text-fg-3")}>
         {left}/{limit}
-      </span>
+      </Link>
     );
   }
   return (
-    <div className="mb-1 px-2.5 py-1.5" title={q.long}>
+    // Klik → kartu plan / Harga (satu-satunya tempat plan & sisa token di sidebar)
+    <Link href="/pricing" className="group/q mb-1 block rounded-[9px] px-2.5 py-1.5 transition-colors hover:bg-fg/[0.05] active:scale-[0.99]" title={q.long}>
       <div className="flex items-center justify-between gap-2 text-[12px]">
         <span className="font-medium text-fg-2">{q.short}</span>
         {q.reset && <span className="truncate text-fg-3">{q.reset}</span>}
@@ -198,6 +199,6 @@ function QuotaMeter({ rail }: { rail: boolean }) {
       <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-fg/[0.08]">
         <div className={cn("h-full rounded-full transition-[width] duration-500 ease-[var(--ease)]", low ? "bg-warn" : "bg-accent")} style={{ width: `${pct * 100}%` }} />
       </div>
-    </div>
+    </Link>
   );
 }

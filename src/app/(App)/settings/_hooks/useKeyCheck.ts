@@ -27,7 +27,7 @@ export function useKeyCheck() {
       if (r.ok) toast(t.toast.keyChecked, "ok");
     } catch (e) {
       dispatch(setKeyCheck(null));
-      setError(e instanceof ApiError ? (e.code === "NETWORK" ? t.toast.network : e.message) : String(e));
+      setError(e instanceof ApiError ? e.message : String(e));
     } finally {
       setChecking(false);
     }

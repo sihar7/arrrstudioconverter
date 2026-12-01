@@ -1,6 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { withBase } from "@/Url/Url";
+import { explainServerMessage, httpMessage, isServerDownStatus, networkMessage } from "./explainError";
+import { reportServerDown } from "./serverStatus";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -31,12 +33,21 @@ export async function apiFetch<T>(url: string, init: RequestInit & { json?: unkn
       body: json !== undefined ? JSON.stringify(json) : rest.body,
       credentials: "same-origin",
     });
-  } catch {
-    throw new ApiError("NETWORK", 0, "NETWORK");
+  } catch (e) {
+    // Dibatalkan sendiri (AbortController) bukan masalah server → jangan munculkan kartu status
+    const aborted = e instanceof DOMException && e.name === "AbortError";
+    if (!aborted && (typeof navigator === "undefined" || navigator.onLine !== false)) reportServerDown();
+    throw new ApiError(networkMessage(), 0, "NETWORK");
   }
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) {
-    throw new ApiError(String(data.error ?? `HTTP ${res.status}`), res.status, String(data.code ?? "ERROR"), data);
+    // Tanpa JSON {error} = bukan jawaban backend (halaman 502/503 proxy saat server mati / deploy)
+    if (typeof data.error !== "string") {
+      const down = isServerDownStatus(res.status);
+      if (down) reportServerDown();
+      throw new ApiError(httpMessage(res.status), res.status, down ? "SERVER_DOWN" : "ERROR", data);
+    }
+    throw new ApiError(explainServerMessage(data.error), res.status, String(data.code ?? "ERROR"), data);
   }
   return data as T;
 }

@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/useToast";
 import Dialog from "@/components/ui/Dialog";
 import Button from "@/components/ui/Button";
 import Segmented from "@/components/ui/Segmented";
-import { EXPORT_FORMATS, buildExport, downloadText, type ExportFields, type ExportFormat, type ExportRow } from "@/lib/assetExport";
+import { EXPORT_FORMATS, buildExport, downloadText, inRange, rowTime, type ExportFields, type ExportFormat, type ExportRange, type ExportRow } from "@/lib/assetExport";
 
 const PREVIEW_ROWS = 8;
 
@@ -33,16 +33,25 @@ export default function ExportDialog({ open, onClose, shown, selected, partial =
   const [scope, setScope] = useState<"shown" | "selected">("shown");
   const [fields, setFields] = useState<ExportFields>(withCover ? "full" : "both");
   const [format, setFormat] = useState<ExportFormat>("csv");
+  const [range, setRange] = useState<ExportRange>("all");
 
   // Tidak ada yang dipilih → otomatis pakai daftar saat ini
   const useSel = scope === "selected" && selected.length > 0;
-  const list = useSel ? selected : shown;
+  const base = useSel ? selected : shown;
+  // Pilihan waktu hanya muncul bila tanggal asetnya diketahui
+  const dated = base.some((r) => rowTime(r) != null);
+  const counts = useMemo(() => {
+    const now = new Date();
+    return { today: base.filter((r) => inRange(r, "today", now)).length, yesterday: base.filter((r) => inRange(r, "yesterday", now)).length, week: base.filter((r) => inRange(r, "week", now)).length };
+  }, [base]);
+  const activeRange: ExportRange = !dated || (range !== "all" && !counts[range]) ? "all" : range;
+  const list = useMemo(() => (activeRange === "all" ? base : base.filter((r) => inRange(r, activeRange))), [base, activeRange]);
   const text = useMemo(() => buildExport(list, format, fields, L.exportUntitled), [list, format, fields, L.exportUntitled]);
   const lines = text.split("\n");
   const preview = lines.slice(0, PREVIEW_ROWS).join("\n");
 
   const download = () => {
-    downloadText(text, format, `${fileBase}-${list.length}-${new Date().toISOString().slice(0, 10)}`);
+    downloadText(text, format, `${fileBase}${activeRange === "all" ? "" : `-${activeRange}`}-${list.length}-${new Date().toISOString().slice(0, 10)}`);
     onClose();
   };
   const copy = async () => {
@@ -78,6 +87,21 @@ export default function ExportDialog({ open, onClose, shown, selected, partial =
             ]}
           />
         </Row>
+        {dated && (
+          <Row label={L.exportRange}>
+            <Segmented
+              label={L.exportRange}
+              value={activeRange}
+              onChange={setRange}
+              options={[
+                { value: "all", label: L.rangeAll },
+                { value: "today", label: `${L.rangeToday} · ${counts.today}`, disabled: !counts.today },
+                { value: "yesterday", label: `${L.rangeYesterday} · ${counts.yesterday}`, disabled: !counts.yesterday },
+                { value: "week", label: `${L.rangeWeek} · ${counts.week}`, disabled: !counts.week },
+              ]}
+            />
+          </Row>
+        )}
         <Row label={L.exportFields}>
           <Segmented
             label={L.exportFields}

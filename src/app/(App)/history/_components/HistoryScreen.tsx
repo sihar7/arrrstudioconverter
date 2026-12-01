@@ -66,6 +66,7 @@ const exportRows = (
         genre: genreOf(i, genres, artist),
         coverId: coverAssetId(i.cover),
         playbackSpeed: playbackOf(i, restoreMode),
+        at: i.roblox.uploadedAt || i.createdAt,
       },
     ];
   });
@@ -84,15 +85,6 @@ function ListSkeleton() {
         </li>
       ))}
     </ul>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="min-w-0">
-      <p className="caps truncate text-[10px] text-fg-3">{label}</p>
-      <p className="mt-1 font-display text-[22px] font-bold tabular-nums leading-none tracking-[-0.02em]">{value}</p>
-    </div>
   );
 }
 
@@ -233,15 +225,7 @@ export default function HistoryScreen() {
         }
       />
 
-      {items.length > 0 && (
-        <div className="rise grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-          <Stat label={h.stats.total} value={items.length} />
-          <Stat label={h.stats.onRoblox} value={items.filter((i) => i.roblox?.assetId).length} />
-          <Stat label={h.stats.reviewing} value={items.filter((i) => i.roblox?.state === "Reviewing").length} />
-          <Stat label={h.stats.files} value={items.filter((i) => i.fileAvailable).length} />
-        </div>
-      )}
-
+      {/* Jumlah Semua / Di Roblox / Direview sudah ada di tab filter di bawah → baris statistik terpisah dihapus (tidak dobel) */}
       <CardBox className="rise overflow-hidden">
         <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:px-5">
           <div className="relative flex-1">

@@ -1,4 +1,9 @@
 import { createSlice, nanoid, type PayloadAction } from "@reduxjs/toolkit";
+import { isInfraMessage } from "@/lib/explainError";
+import id from "@/utils/languages/id";
+import en from "@/utils/languages/en";
+
+const NETWORK_TEXT = [id.toast.network, en.toast.network];
 
 export type ToastKind = "info" | "ok" | "err";
 export interface Toast {
@@ -33,12 +38,23 @@ export interface NewsNotice {
   at: number;
 }
 
+/** Kartu status server (tidak tutup otomatis selama mati): down = backend tidak menjawab, offline = internet user putus, back = pulih */
+export interface ServerNotice {
+  phase: "down" | "offline" | "back";
+  /** epoch ms mulai bermasalah (untuk "Menunggu 0:42") */
+  since: number;
+  at: number;
+}
+
 const toastSlice = createSlice({
   name: "toast",
-  initialState: { items: [] as Toast[], queue: null as QueueNotice | null, update: null as UpdateNotice | null, news: null as NewsNotice | null, newsDialog: false },
+  initialState: { items: [] as Toast[], queue: null as QueueNotice | null, update: null as UpdateNotice | null, news: null as NewsNotice | null, newsDialog: false, server: null as ServerNotice | null },
   reducers: {
     pushToast: {
       reducer(state, action: PayloadAction<Toast>) {
+        // Server sedang mati / offline → kartu status sudah menjelaskannya, jangan diulang sebagai toast
+        const p = state.server?.phase;
+        if ((p === "down" || p === "offline") && action.payload.kind === "err" && isInfraMessage(action.payload.message, NETWORK_TEXT)) return;
         state.items = [...state.items.slice(-3), action.payload];
       },
       prepare(message: string, kind: ToastKind = "info") {
@@ -75,12 +91,15 @@ const toastSlice = createSlice({
     setNewsDialog(state, action: PayloadAction<boolean>) {
       state.newsDialog = action.payload;
     },
+    setServerNotice(state, action: PayloadAction<ServerNotice | null>) {
+      state.server = action.payload;
+    },
     dismissDesktopDownload(state) {
       if (state.update?.kind === "desktop" && state.update.phase === "downloading") state.update = null;
     },
   },
 });
 
-export const { pushToast, dismissToast, queueNotice, dismissQueueNotice, setUpdateNotice, dismissUpdateNotice, dismissDesktopDownload, setNewsNotice, dismissNewsNotice, setNewsDialog } =
+export const { pushToast, dismissToast, queueNotice, dismissQueueNotice, setUpdateNotice, dismissUpdateNotice, dismissDesktopDownload, setNewsNotice, dismissNewsNotice, setNewsDialog, setServerNotice } =
   toastSlice.actions;
 export default toastSlice.reducer;

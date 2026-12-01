@@ -296,7 +296,6 @@ export default function LibraryScreen() {
                 <span className="sm:hidden">{t.common.tapToSelect}</span>
                 <span className="hidden sm:inline">{sel.selecting ? L.selectHint : t.common.tapToSelect}</span>
               </span>
-              <span className="shrink-0 font-mono">{shown.length}</span>
             </p>
             <ul>
               {shown.map((a) => (

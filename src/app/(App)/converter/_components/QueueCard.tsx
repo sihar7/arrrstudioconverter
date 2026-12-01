@@ -10,8 +10,6 @@ import { useT } from "@/hooks/useT";
 import { useConfirm } from "@/hooks/useConfirm";
 import CardBox, { CardHeader } from "@/components/shared/CardBox";
 import EmptyState from "@/components/shared/EmptyState";
-import { PLATFORM_ICONS, PLATFORM_NAMES } from "@/components/shared/PlatformChip";
-import type { Platform } from "@/lib/schemas/source";
 import Button, { buttonClass } from "@/components/ui/Button";
 import IconButton from "@/components/ui/IconButton";
 import Progress from "@/components/ui/Progress";
@@ -127,11 +125,7 @@ export default function QueueCard({
     <CardBox className="rise overflow-clip [animation-delay:60ms]">
       <CardHeader
         step={3}
-        title={
-          <>
-            {c.queue} <span className="ml-1 font-mono text-fg-3">{items.length}</span>
-          </>
-        }
+        title={c.queue}
         aside={
           <div className="flex items-center gap-1">
             <IconButton label={c.shortcuts} size="sm" icon={<KeyCommand width={18} height={18} />} onClick={onShowShortcuts} className="hidden md:inline-flex" />
@@ -151,7 +145,8 @@ export default function QueueCard({
               </Button>
             )}
             {ready > 0 && (
-              <Button size="sm" variant="primary" onClick={() => dispatch(enqueue())} className="ml-1">
+              // App desktop: tombol Convert ada di transport bar bawah → tidak diulang di sini
+              <Button size="sm" variant="primary" onClick={() => dispatch(enqueue())} className="ml-1 desk:hidden">
                 {f(c.convertAll, { n: ready })}
               </Button>
             )}
@@ -212,7 +207,7 @@ export default function QueueCard({
                 {started.length > 1 && (
                   <Progress value={batchPct} tone={running === 0 && !failedKeys.length ? "ok" : "accent"} label={f(c.batchDone, { done: doneCount, total: started.length })} />
                 )}
-                <span className="shrink-0 font-mono tabular-nums text-fg-2">{f(c.batchDone, { done: doneCount, total: started.length })}</span>
+                <span className="shrink-0 font-mono tabular-nums text-fg-2 desk:hidden">{f(c.batchDone, { done: doneCount, total: started.length })}</span>
                 {running > 0 && (
                   <span className="hidden shrink-0 items-center gap-1.5 text-fg-2 sm:flex">
                     <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-accent" />
@@ -221,7 +216,7 @@ export default function QueueCard({
                 )}
               </div>
             ) : (
-              <p className="flex-1 text-[12.5px] text-fg-3">{selectableKeys.length ? c.pickHint : c.guide[2].desc}</p>
+              <p className="flex-1 text-[12.5px] text-fg-3">{selectableKeys.length ? c.pickHint : null}</p>
             )}
             <div className="flex flex-wrap items-center gap-1">
               {failedKeys.length > 0 && (
@@ -255,31 +250,23 @@ export default function QueueCard({
       )}
 
       {items.length === 0 ? (
-        // Kosong: tunjukkan SUMBER apa saja yang bisa ditempel (bukan ikon + 3 kolom tips) + satu jalan pintas
+        // Kosong: satu kalimat + satu tombol ke kolom link
         <div className="flex flex-col items-center px-5 py-12 text-center desk:py-10">
-          <ul aria-label={c.emptySources} className="flex flex-wrap justify-center gap-2">
-            {(Object.keys(PLATFORM_NAMES) as Platform[]).map((pf, i) => {
-              const Icon = PLATFORM_ICONS[pf];
-              return (
-                <li
-                  key={pf}
-                  title={PLATFORM_NAMES[pf]}
-                  className="rise grid size-11 place-items-center rounded-[12px] bg-fg/[0.06] text-fg-2 [animation-duration:.4s]"
-                  style={{ animationDelay: `${i * 50}ms` }}
-                >
-                  <Icon width={20} height={20} aria-hidden="true" />
-                  <span className="sr-only">{PLATFORM_NAMES[pf]}</span>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-5 font-display text-[17px] font-semibold text-fg">{c.emptyTitle}</p>
+          <p className="font-display text-[17px] font-semibold text-fg">{c.emptyTitle}</p>
           <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-fg-3">{c.emptySub}</p>
-          <p className="mt-5 inline-flex items-center gap-1.5 text-[12px] text-fg-3">
-            <kbd className="rounded-[5px] border border-line bg-raised px-1.5 py-0.5 font-mono text-[11px] text-fg-2">Ctrl</kbd>
-            <kbd className="rounded-[5px] border border-line bg-raised px-1.5 py-0.5 font-mono text-[11px] text-fg-2">V</kbd>
-            {c.emptyPaste}
-          </p>
+          {/* Satu aksi: langsung ke kolom link di atas (sumber yang didukung & Ctrl+V sudah dijelaskan di sana) */}
+          <Button
+            size="sm"
+            variant="tonal"
+            className="mt-5"
+            onClick={() => {
+              const el = document.getElementById("source-input");
+              el?.scrollIntoView({ behavior: "smooth", block: "center" });
+              el?.focus({ preventScroll: true });
+            }}
+          >
+            {c.emptyCta}
+          </Button>
         </div>
       ) : shown.length === 0 ? (
         <EmptyState

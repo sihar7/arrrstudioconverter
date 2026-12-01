@@ -118,7 +118,8 @@ export default function HistoryRow({ item, coverUrl, coverBusy, selecting, selec
               <PlatformChip videoId={item.videoId} className="font-sans" />
               <span className="truncate">
               {relTime(item.createdAt, t)} · {formatDuration(item.duration)} · {item.format.toUpperCase()} · {formatBytes(item.size)}
-              {chips.length > 0 && ` · ${chips.slice(0, 2).join(" · ")}`}
+              {/* Terbuka → efek tampil lengkap di bagian Efek */}
+              {chips.length > 0 && !open && ` · ${chips.slice(0, 2).join(" · ")}`}
             </span>
             </span>
             <span className="mt-2 flex flex-wrap items-center gap-1.5">

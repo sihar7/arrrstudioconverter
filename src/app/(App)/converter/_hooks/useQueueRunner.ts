@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useAppDispatch, useAppSelector, useAppStore } from "@/store/hooks";
+import { explainServerMessage } from "@/lib/explainError";
 import { itemFailed, jobUpdated, requeue, type QueueItem } from "@/store/slices/converterSlice";
 import { baseApi } from "@/store/api/baseApi";
 import { ApiError } from "@/lib/utils";
@@ -66,7 +67,9 @@ export function useQueueRunner(opts: { onGuestLimit: () => void; onDone: (key: s
         await sleep(POLL_MS, ctrl.signal);
         if (ctrl.signal.aborted) return;
         try {
-          const { job } = await getJob(jobId, ctrl.signal);
+          const { job: raw } = await getJob(jobId, ctrl.signal);
+          // Pesan gagal dari server (mis. YouTube menolak) → versi yang menjelaskan sebab + langkah
+          const job = raw.error ? { ...raw, error: explainServerMessage(raw.error) } : raw;
           misses = 0;
           dispatch(jobUpdated({ key, job }));
           if (job.status === "done") {
@@ -154,7 +157,7 @@ export function useQueueRunner(opts: { onGuestLimit: () => void; onDone: (key: s
           }
           else toast(e.message, "err");
         } else {
-          const msg = e instanceof ApiError ? (e.code === "NETWORK" ? textRef.current.t.toast.network : e.message) : String(e);
+          const msg = e instanceof ApiError ? e.message : String(e);
           dispatch(itemFailed({ key: item.key, error: msg }));
           toast(msg, "err");
         }

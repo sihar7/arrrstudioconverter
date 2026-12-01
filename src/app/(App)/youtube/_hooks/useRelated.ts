@@ -23,7 +23,7 @@ export function useRelated(seeds: string[], enabled = true) {
       .then((r) => setState({ key, items: r.items, error: null }))
       .catch((e) => {
         if ((e as Error).name === "AbortError") return;
-        setState({ key, items: [], error: e instanceof ApiError ? (e.code === "NETWORK" ? t.toast.network : e.message) : String(e) });
+        setState({ key, items: [], error: e instanceof ApiError ? e.message : String(e) });
       });
     return () => ctrl.abort();
   }, [key, enabled, nonce, t]);

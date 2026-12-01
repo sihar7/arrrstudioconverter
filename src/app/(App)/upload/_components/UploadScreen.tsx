@@ -278,7 +278,7 @@ export default function UploadScreen() {
             </Button>
 
             <p className="text-[12.5px] leading-relaxed text-fg-3">
-              {u.rights} {u.reviewNote} {U.historyNote}
+              {u.rights} {u.reviewNote}
             </p>
           </form>
         </CardBox>
