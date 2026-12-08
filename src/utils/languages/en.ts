@@ -1686,6 +1686,7 @@ const en: Dictionary = {
     grantToOpen: "Public",
     accessOpenHint: "Open Use: your images, decals & meshes can be used by ANY game or community without permission. Paste any text containing IDs (Config, README, a list) — IDs are picked up automatically. Permanent, can't be made private again. Audio, animations & models aren't supported.",
     grantDoneOpen: "public (Open Use), usable in any game",
+    grantDoneOpenReplaced: "Original ID was rejected by Roblox → replaced with {id} (public, Open Use). Use this new ID in your game",
     openConfirm: "{n} assets will be usable by any game or community without permission. This is permanent — Roblox can't make them private again.",
     openConfirmTitle: "Make public?",
     openConfirmOk: "Make public",

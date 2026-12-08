@@ -42,6 +42,13 @@ export interface RobloxState {
 
 export const MAX_ACCOUNTS = 10;
 
+/** API key akun tersimpan selain akun aktif — BE memakainya untuk mengunduh / memberi izin aset milik akun itu */
+export function otherAccountKeys(s: Pick<RobloxState, "accounts" | "activeAccountId" | "apiKey">): string[] {
+  return [...new Set(s.accounts.filter((a) => a.id !== s.activeAccountId && a.apiKey.length >= 20).map((a) => a.apiKey))].filter(
+    (k) => k !== s.apiKey,
+  );
+}
+
 const blank = (): Pick<RobloxState, AccountField> => ({
   apiKey: "",
   creatorType: "user",

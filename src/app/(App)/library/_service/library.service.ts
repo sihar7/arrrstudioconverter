@@ -17,11 +17,27 @@ export function fetchLibrary(body: LibraryQuery) {
  * Izinkan di place tertentu, komunitas (Group ID), publik audio (distribusi gratis di Creator Store),
  * atau Open Use (gambar/decal/mesh bisa dipakai game mana pun tanpa izin — permanen)
  */
-export function grantAccess(apiKey: string, assetIds: string[], mode: "place" | "public" | "group" | "open", targetId?: string) {
-  return apiFetch<{ granted: string[]; failed: Record<string, string>; universeId: string | null }>("/api/roblox/permission", {
-    method: "POST",
-    json: { apiKey, assetIds, mode, ...(mode === "group" ? { groupId: targetId } : mode === "place" ? { placeId: targetId } : {}) },
-  });
+export function grantAccess(
+  apiKey: string,
+  assetIds: string[],
+  mode: "place" | "public" | "group" | "open",
+  targetId?: string,
+  sourceKeys?: string[],
+) {
+  // Open Use: replaced = ID asal → ID publik pengganti (gambar di dalam decal / hasil upload ulang otomatis)
+  return apiFetch<{ granted: string[]; failed: Record<string, string>; universeId: string | null; replaced?: Record<string, string> }>(
+    "/api/roblox/permission",
+    {
+      method: "POST",
+      json: {
+        apiKey,
+        assetIds,
+        mode,
+        ...(mode === "group" ? { groupId: targetId } : mode === "place" ? { placeId: targetId } : {}),
+        ...(mode === "open" && sourceKeys?.length ? { sourceKeys } : {}),
+      },
+    },
+  );
 }
 
 export function archiveAssets(apiKey: string, assetIds: string[], archive: boolean) {

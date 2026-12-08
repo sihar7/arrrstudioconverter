@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAppStore } from "@/store/hooks";
+import { otherAccountKeys } from "@/store/slices/robloxSlice";
 import { ApiError } from "@/lib/utils";
 import { useT } from "@/hooks/useT";
 import { useToast } from "@/hooks/useToast";
@@ -33,6 +34,8 @@ export interface SpoofGrant {
   assetId: string;
   target: SpoofGrantTarget;
   error: string | null;
+  /** Open Use: ID publik pengganti bila ID asal ditolak (gambar di dalam decal / upload ulang otomatis) */
+  newId?: string | null;
 }
 
 /** Aset yang sedang diproses (belum jadi catatan riwayat) */
@@ -76,6 +79,7 @@ export function useSpoof() {
   const start = useCallback(
     async (ids: string[], kind: SpoofWant, settings: SpoofSettings) => {
       const apiKey = store.getState().roblox.apiKey;
+      const sourceKeys = otherAccountKeys(store.getState().roblox);
       if (!apiKey || !ids.length) return;
       setPending((p) => [...p.filter((x) => x.error), ...ids.map((sourceId) => ({ sourceId, kind, error: null }))]);
       let ok = 0;
@@ -84,6 +88,7 @@ export function useSpoof() {
         try {
           const rec = await runSpoof({
             apiKey,
+            sourceKeys,
             kind,
             sourceId,
             autoUpload: settings.autoUpload,
@@ -111,6 +116,7 @@ export function useSpoof() {
   const grant = useCallback(
     async (ids: string[], target: SpoofGrantTarget) => {
       const apiKey = store.getState().roblox.apiKey;
+      const sourceKeys = otherAccountKeys(store.getState().roblox);
       if (!apiKey || !ids.length) return;
       setGranting(true);
       const rows: SpoofGrant[] = [];
@@ -118,8 +124,8 @@ export function useSpoof() {
         if (!alive.current) return;
         const chunk = ids.slice(i, i + GRANT_CHUNK);
         try {
-          const r = await grantAccess(apiKey, chunk, target.kind, target.id);
-          rows.push(...chunk.map((assetId) => ({ assetId, target, error: r.failed[assetId] ?? null })));
+          const r = await grantAccess(apiKey, chunk, target.kind, target.id, sourceKeys);
+          rows.push(...chunk.map((assetId) => ({ assetId, target, error: r.failed[assetId] ?? null, newId: r.replaced?.[assetId] ?? null })));
         } catch (e) {
           // Satu potongan gagal tidak menggagalkan potongan lain
           const msg = e instanceof ApiError || e instanceof Error ? e.message : S.failed;

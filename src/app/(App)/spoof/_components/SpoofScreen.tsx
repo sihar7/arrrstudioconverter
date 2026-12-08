@@ -71,7 +71,13 @@ export default function SpoofScreen() {
       map.set(key, g);
     };
     for (const g of sp.grants) {
-      const msg = g.error ?? (g.target.kind === "open" ? S.grantDoneOpen : f(g.target.kind === "group" ? S.grantDoneGroup : S.grantDone, { id: g.target.id }));
+      const msg =
+        g.error ??
+        (g.newId
+          ? f(S.grantDoneOpenReplaced, { id: g.newId })
+          : g.target.kind === "open"
+            ? S.grantDoneOpen
+            : f(g.target.kind === "group" ? S.grantDoneGroup : S.grantDone, { id: g.target.id }));
       add(`grant:${g.error ? "err" : "ok"}:${msg}`, !g.error, msg, g.assetId, true);
     }
     for (const p of sp.pending) if (p.error) add(`spoof:${p.error}`, false, p.error, p.sourceId, false);

@@ -6,6 +6,8 @@ import type { SpoofRecord, SpoofWant } from "@/type/spoof";
 
 export interface SpoofRequest {
   apiKey: string;
+  /** Key akun tersimpan lain → aset milik akun itu bisa diunduh tanpa pindah akun */
+  sourceKeys?: string[];
   kind: SpoofWant;
   sourceId: string;
   autoUpload: boolean;
