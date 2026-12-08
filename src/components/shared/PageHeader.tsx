@@ -9,9 +9,11 @@ import { Curl, Petal, Rays } from "@/components/shared/Doodles";
  */
 export default function PageHeader({ eyebrow, title, sub, actions }: { eyebrow: string; title: string; sub?: string; actions?: ReactNode }) {
   return (
-    <div className="rise relative mb-8 desk:mb-5">
-      <div className="relative isolate flex flex-col gap-6 overflow-hidden rounded-[18px] bg-hero px-6 py-8 text-hero-fg sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-11 desk:gap-4 desk:rounded-[14px] desk:px-6 desk:py-5">
-        <Petal className="pointer-events-none absolute -right-10 -top-12 -z-10 w-[150px] rotate-12 text-[color-mix(in_oklab,var(--brand)_55%,#fff)] opacity-[0.08] light:opacity-100 desk:w-[110px]" />
+    <div className="rise relative z-10 mb-8 desk:mb-5">
+      <div className="relative isolate flex flex-col gap-6 rounded-[18px] bg-hero px-6 py-8 text-hero-fg sm:flex-row sm:items-end sm:justify-between sm:px-10 sm:py-11 desk:gap-4 desk:rounded-[14px] desk:px-6 desk:py-5">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+        <Petal className="pointer-events-none absolute -right-10 -top-12 w-[150px] rotate-12 text-[color-mix(in_oklab,var(--brand)_55%,#fff)] opacity-[0.08] light:opacity-100 desk:w-[110px]" />
+      </span>
         <Curl className="pointer-events-none absolute bottom-4 right-[34%] w-10 text-hero-fg/50 max-md:hidden desk:hidden" />
         <div className="min-w-0">
           {/* .eyebrow di luar layer Tailwind → disembunyikan lewat pembungkus, bukan utilitas di elemennya */}

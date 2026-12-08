@@ -16,6 +16,7 @@ const en: Dictionary = {
     loading: "Loading…",
     back: "Back",
     pickedWord: "selected",
+    quickPick: "Quick select",
     tapToSelect: "Tap items to select",
     or: "or",
     reset: "Reset",

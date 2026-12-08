@@ -15,6 +15,7 @@ const id = {
     loading: "Memuat…",
     back: "Kembali",
     pickedWord: "dipilih",
+    quickPick: "Pilih cepat",
     tapToSelect: "Ketuk item untuk memilih",
     or: "atau",
     reset: "Reset",

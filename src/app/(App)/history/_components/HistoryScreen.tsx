@@ -257,6 +257,11 @@ export default function HistoryScreen() {
             >
               {selecting ? h.selectDone : h.select}
             </Button>
+            {hasAsset && !selecting && (
+              <Button variant="outline" icon={<Download aria-hidden="true" />} onClick={() => setExportOpen(true)}>
+                {h.export}
+              </Button>
+            )}
             <MoreMenu
               label={h.more}
               items={[
@@ -267,12 +272,6 @@ export default function HistoryScreen() {
                   icon: <Globe aria-hidden="true" />,
                   disabled: actions.publishing,
                   onClick: () => void actions.publishMany(publicCandidates),
-                },
-                hasAsset && {
-                  key: "export",
-                  label: h.export,
-                  icon: <Download aria-hidden="true" />,
-                  onClick: () => setExportOpen(true),
                 },
                 failedItems.length > 0 &&
                   !selecting && {
@@ -357,6 +356,16 @@ export default function HistoryScreen() {
           };
         })}
       >
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!selected.some((i) => i.roblox?.assetId)}
+          onClick={() => setExportOpen(true)}
+          icon={<Download aria-hidden="true" />}
+        >
+          {h.export}
+          {selected.some((i) => i.roblox?.assetId) && <span className="font-mono opacity-70">{selected.filter((i) => i.roblox?.assetId).length}</span>}
+        </Button>
         <Button
           variant="primary"
           size="sm"

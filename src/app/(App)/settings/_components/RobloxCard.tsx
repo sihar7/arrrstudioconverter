@@ -51,9 +51,11 @@ export default function ConnectionHero() {
   return (
     <section
       aria-labelledby="conn-title"
-      className="rise relative isolate grid items-center gap-8 overflow-hidden rounded-[18px] bg-hero px-6 py-8 text-hero-fg sm:px-10 sm:py-11 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] lg:gap-10 desk:gap-6 desk:rounded-[14px] desk:px-7 desk:py-6"
+      className="rise relative z-10 isolate grid items-center gap-8 rounded-[18px] bg-hero px-6 py-8 text-hero-fg sm:px-10 sm:py-11 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.65fr)] lg:gap-10 desk:gap-6 desk:rounded-[14px] desk:px-7 desk:py-6"
     >
-      <Petal className="pointer-events-none absolute -right-10 -top-12 -z-10 w-[160px] rotate-12 text-[color-mix(in_oklab,var(--brand)_55%,#fff)] opacity-[0.08] light:opacity-100 desk:w-[110px]" />
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+        <Petal className="pointer-events-none absolute -right-10 -top-12 w-[160px] rotate-12 text-[color-mix(in_oklab,var(--brand)_55%,#fff)] opacity-[0.08] light:opacity-100 desk:w-[110px]" />
+      </span>
       <Curl className="pointer-events-none absolute bottom-5 left-[58%] w-10 text-hero-fg/50 max-lg:hidden desk:hidden" />
 
       <div className="min-w-0">

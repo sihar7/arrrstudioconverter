@@ -22,8 +22,10 @@ export default function PageHero({
   className?: string;
 }) {
   return (
-    <section className={cn("rise relative isolate overflow-hidden rounded-[22px] bg-hero text-hero-fg desk:rounded-[14px]", className)}>
-      <Petal className="pointer-events-none absolute -right-14 -top-16 -z-10 w-[190px] rotate-12 text-[color-mix(in_oklab,var(--brand)_60%,#fff)] opacity-[0.07] light:opacity-100 desk:w-[120px]" />
+    <section className={cn("rise relative z-10 isolate rounded-[22px] bg-hero text-hero-fg desk:rounded-[14px]", className)}>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+        <Petal className="pointer-events-none absolute -right-14 -top-16 w-[190px] rotate-12 text-[color-mix(in_oklab,var(--brand)_60%,#fff)] opacity-[0.07] light:opacity-100 desk:w-[120px]" />
+      </span>
       <Curl className="pointer-events-none absolute bottom-5 left-[46%] w-12 text-hero-fg/50 max-lg:hidden desk:hidden" />
       <div className="grid gap-8 px-6 py-9 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:items-end lg:gap-14 desk:gap-6 desk:px-6 desk:py-6">
         <div className="min-w-0">

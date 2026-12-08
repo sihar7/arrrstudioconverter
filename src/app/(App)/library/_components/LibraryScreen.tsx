@@ -258,6 +258,16 @@ export default function LibraryScreen() {
             >
               {sel.selecting ? L.selectDone : L.select}
             </Button>
+            {!sel.selecting &&
+              (fullLib ? (
+                <Button variant="outline" icon={<Download aria-hidden="true" />} onClick={() => setExportOpen(true)}>
+                  {L.export}
+                </Button>
+              ) : (
+                <ButtonLink href="/pricing" variant="outline" icon={<Lock aria-hidden="true" />} title={fullPlan}>
+                  {L.export}
+                </ButtonLink>
+              ))}
             <MoreMenu
               label={L.more}
               items={[
@@ -278,20 +288,6 @@ export default function LibraryScreen() {
                         icon: <Lock aria-hidden="true" />,
                         href: "/pricing",
                       }),
-                fullLib
-                  ? {
-                      key: "export",
-                      label: L.export,
-                      icon: <Download aria-hidden="true" />,
-                      onClick: () => setExportOpen(true),
-                    }
-                  : {
-                      key: "export",
-                      label: L.export,
-                      hint: fullPlan,
-                      icon: <Lock aria-hidden="true" />,
-                      href: "/pricing",
-                    },
                 {
                   key: "manual",
                   label: L.manualToggle,
@@ -384,6 +380,11 @@ export default function LibraryScreen() {
           }),
         ]}
       >
+        {fullLib && (
+          <Button size="sm" variant="outline" disabled={!pickCount} icon={<Download />} onClick={() => setExportOpen(true)}>
+            {L.export}
+          </Button>
+        )}
         <Button size="sm" variant="tonal" disabled={!pickCount} loading={lib.granting} icon={<Globe />} onClick={() => lib.grant("public")}>
           {L.makePublic}
         </Button>

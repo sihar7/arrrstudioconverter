@@ -77,7 +77,8 @@ export default function SelectionDock({
             <span className={cn(count === 0 && "text-fg-2")}>{label}</span>
           </p>
           {quick.length > 0 && (
-            <div className="thin-scroll ml-auto flex min-w-0 gap-1.5 overflow-x-auto">
+            <div className="thin-scroll ml-auto flex min-w-0 items-center gap-1.5 overflow-x-auto">
+              <span className="shrink-0 pr-1 text-[12.5px] font-medium text-fg-3">{t.common.quickPick}</span>
               {quick.map((q) => (
                 <button
                   key={q.key}

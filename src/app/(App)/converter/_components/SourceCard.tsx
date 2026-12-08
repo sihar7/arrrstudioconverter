@@ -131,8 +131,10 @@ const SourceCard = forwardRef<HTMLTextAreaElement, Props>(function SourceCard(
     "state-layer inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-3 text-[13.5px] font-semibold text-hero-fg-2 transition-colors hover:text-hero-fg desk:h-8 desk:px-2 desk:text-[12.5px]";
 
   return (
-    <section className="rise relative isolate overflow-hidden rounded-[18px] bg-hero px-5 pb-6 pt-8 text-hero-fg sm:px-10 sm:pb-8 sm:pt-11 desk:rounded-[14px] desk:px-6 desk:pb-4 desk:pt-5">
-      <Petal className="pointer-events-none absolute -right-12 -top-14 -z-10 w-[170px] rotate-12 text-[color-mix(in_oklab,var(--brand)_55%,#fff)] opacity-[0.08] light:opacity-100 desk:w-[110px]" />
+    <section className="rise relative z-10 isolate rounded-[18px] bg-hero px-5 pb-6 pt-8 text-hero-fg sm:px-10 sm:pb-8 sm:pt-11 desk:rounded-[14px] desk:px-6 desk:pb-4 desk:pt-5">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+        <Petal className="pointer-events-none absolute -right-12 -top-14 w-[170px] rotate-12 text-[color-mix(in_oklab,var(--brand)_55%,#fff)] opacity-[0.08] light:opacity-100 desk:w-[110px]" />
+      </span>
       <Curl className="pointer-events-none absolute bottom-5 right-[6%] w-10 text-hero-fg/50 max-lg:hidden desk:hidden" />
 
       <div className="mx-auto max-w-[760px] text-center desk:max-w-none desk:text-left">
