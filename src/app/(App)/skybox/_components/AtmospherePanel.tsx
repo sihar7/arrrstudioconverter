@@ -2,8 +2,6 @@
 
 import { Undo } from "iconoir-react";
 import { useT } from "@/hooks/useT";
-import CardBox, { CardHeader } from "@/components/shared/CardBox";
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import Slider from "@/components/ui/Slider";
 import Switch from "@/components/ui/Switch";
@@ -43,7 +41,7 @@ export default function AtmospherePanel({
   );
   /** `idle` = alasan properti belum berpengaruh (aturan Roblox), ditampilkan di bawah nilai */
   const swatch = (k: ColorKey, label: string, idle: string | null = null) => (
-    <label className="flex min-w-[140px] flex-1 cursor-pointer items-center gap-3 rounded-s bg-fg/[0.05] px-3 py-2.5 transition-colors hover:bg-fg/[0.08] has-[:disabled]:cursor-default has-[:disabled]:opacity-45">
+    <label className="flex min-w-[140px] flex-1 cursor-pointer items-center gap-3 rounded-[10px] border-[1.5px] border-line px-3 py-2.5 transition-colors hover:border-fg-3 has-[:disabled]:cursor-default has-[:disabled]:opacity-45">
       <input
         type="color"
         value={toHex(value[k])}
@@ -58,56 +56,46 @@ export default function AtmospherePanel({
       </span>
     </label>
   );
-  const section = (title: string) => <p className="caps border-t border-[var(--hairline)] px-5 pb-1 pt-5 text-fg-3">{title}</p>;
+  const section = (title: string) => <p className="pt-2 text-[13px] font-semibold text-fg-2">{title}</p>;
 
+  // Tampil di laci "Atur sendiri": tanpa kartu sendiri; grup properti = urutan panel Properties di Studio
   return (
-    <CardBox>
-      <CardHeader
-        title={s.atmosphere}
-        aside={
-          <Button size="sm" variant="subtle" icon={<Undo width={16} height={16} />} disabled={!dirty || !on} onClick={() => onChange(auto)}>
-            {s.atmoAuto}
-          </Button>
-        }
-      />
-      <div className="flex flex-col gap-4 px-5 py-5">
-        <div className="flex items-center gap-2 text-[13px] text-fg-2">
-          {s.atmoTheme} <Badge tone="neutral">{s.atmoThemes[auto.theme]}</Badge>
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <p className="text-[13px] text-fg-3">
+          {s.atmoTheme}: <span className="font-semibold text-fg-2">{s.atmoThemes[auto.theme]}</span>
+        </p>
+        <Button size="sm" variant="subtle" icon={<Undo width={16} height={16} />} disabled={!dirty || !on} onClick={() => onChange(auto)}>
+          {s.atmoAuto}
+        </Button>
+      </div>
+      <Switch label={s.atmoInclude} hint={s.atmoHint} checked={on} onChange={onToggle} />
+      <div className="grid gap-x-10 gap-y-5 md:grid-cols-2">
+        <div className="flex flex-col gap-5">
+          {section("Atmosphere · Appearance")}
+          {slider("density", "Density", 0, 1, 0.001)}
+          {slider("offset", "Offset", 0, 1, 0.01)}
+          {section("Atmosphere · State")}
+          <div className="flex flex-wrap gap-2">
+            {swatch("color", "Color", value.haze > 0 ? null : s.atmoNeedHaze)}
+            {swatch("decay", "Decay", value.haze > 0 && value.glare > 0 ? null : s.atmoNeedHazeGlare)}
+          </div>
+          {slider("glare", "Glare", 0, 10, 0.01)}
+          {value.haze <= 0 && value.glare > 0 && <p className="-mt-3 text-[12.5px] text-warn">{s.atmoNeedHaze}</p>}
+          {slider("haze", "Haze", 0, 10, 0.1)}
         </div>
-        <Switch label={s.atmoInclude} hint={s.atmoHint} checked={on} onChange={onToggle} />
-      </div>
-
-      {/* Urutan & grup sama dengan panel Properties Atmosphere di Studio */}
-      {section("Atmosphere · Appearance")}
-      <div className="flex flex-col gap-5 px-5 pb-5 pt-3">
-        {slider("density", "Density", 0, 1, 0.001)}
-        {slider("offset", "Offset", 0, 1, 0.01)}
-      </div>
-      {section("Atmosphere · State")}
-      <div className="flex flex-col gap-5 px-5 pb-5 pt-3">
-        <div className="flex flex-wrap gap-2">
-          {swatch("color", "Color", value.haze > 0 ? null : s.atmoNeedHaze)}
-          {swatch("decay", "Decay", value.haze > 0 && value.glare > 0 ? null : s.atmoNeedHazeGlare)}
+        <div className="flex flex-col gap-5">
+          {section("Lighting")}
+          {slider("clockTime", "ClockTime", 0, 24, 0.1, clock)}
+          {slider("latitude", "GeographicLatitude", -180, 360, 1, deg)}
+          <Switch label="Bloom & SunRays" hint={s.atmoEffectsHint} checked={value.effects} onChange={(v) => onChange({ ...value, effects: v })} disabled={!on} />
+          {section("ColorCorrection")}
+          {swatch("ccTint", "TintColor")}
+          {slider("ccBrightness", "Brightness", -0.5, 0.5, 0.01, signed)}
+          {slider("ccContrast", "Contrast", -0.5, 0.5, 0.01, signed)}
+          {slider("ccSaturation", "Saturation", -1, 1, 0.01, signed)}
         </div>
-        {slider("glare", "Glare", 0, 10, 0.01)}
-        {value.haze <= 0 && value.glare > 0 && <p className="-mt-3 text-[12.5px] text-warn">{s.atmoNeedHaze}</p>}
-        {slider("haze", "Haze", 0, 10, 0.1)}
       </div>
-
-      {section("Lighting")}
-      <div className="flex flex-col gap-5 px-5 pb-5 pt-3">
-        {slider("clockTime", "ClockTime", 0, 24, 0.1, clock)}
-        {slider("latitude", "GeographicLatitude", -180, 360, 1, deg)}
-        <Switch label="Bloom & SunRays" hint={s.atmoEffectsHint} checked={value.effects} onChange={(v) => onChange({ ...value, effects: v })} disabled={!on} />
-      </div>
-
-      {section("ColorCorrection")}
-      <div className="flex flex-col gap-5 px-5 pb-5 pt-3">
-        {swatch("ccTint", "TintColor")}
-        {slider("ccBrightness", "Brightness", -0.5, 0.5, 0.01, signed)}
-        {slider("ccContrast", "Contrast", -0.5, 0.5, 0.01, signed)}
-        {slider("ccSaturation", "Saturation", -1, 1, 0.01, signed)}
-      </div>
-    </CardBox>
+    </div>
   );
 }

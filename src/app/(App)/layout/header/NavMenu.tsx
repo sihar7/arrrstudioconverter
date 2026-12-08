@@ -14,7 +14,8 @@ import type { NavItem } from "./Header";
 /**
  * Dropdown navbar desktop (xl+) — mengelompokkan beberapa tujuan di balik satu label.
  * Dibuat "proper": buka lewat hover & klik & fokus keyboard, tutup saat Esc / klik luar / pindah halaman,
- * panel kaca melayang dengan micro-animation (fade + naik) dan baris ikon-tile + deskripsi.
+ * panel kertas (kartu putih radius 10) dengan micro-animation (fade + naik), baris ikon + deskripsi;
+ * hover = krem, halaman aktif = titik amber bergaris tinta.
  */
 export default function NavMenu({
   label,
@@ -99,7 +100,7 @@ export default function NavMenu({
         role="menu"
         data-open={open}
         style={{ "--origin": "top left" } as CSSProperties}
-        className="ios-pop mat absolute left-0 top-[calc(100%+10px)] z-50 w-[320px] overflow-hidden rounded-l border border-line/70 bg-[var(--glass)] p-1.5 shadow-[var(--shadow)] backdrop-blur-xl backdrop-saturate-150"
+        className="ios-pop absolute left-0 top-[calc(100%+10px)] z-50 w-[320px] overflow-hidden rounded-[10px] border border-line bg-surface p-1.5 shadow-[var(--elev-3)]"
       >
         {items.map(({ href, key, icon: Icon, tone }) => {
           const active = href === activeHref;
@@ -111,18 +112,18 @@ export default function NavMenu({
               aria-current={active ? "page" : undefined}
               onClick={() => setOpen(false)}
               className={cn(
-                "group/item flex items-center gap-3 rounded-[12px] px-2.5 py-2 transition-colors duration-150",
-                active ? "text-fg" : "text-fg-2 hover:bg-fg/[0.06] hover:text-fg",
+                "group/item flex items-center gap-3 rounded-[8px] px-2.5 py-2 transition-colors duration-150 hover:bg-raised",
+                active ? "text-fg" : "text-fg-2 hover:text-fg",
               )}
             >
               <AppIcon tone={tone} size={36}>
                 <Icon filled />
               </AppIcon>
-              <span className="min-w-0">
+              <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2 text-[14px] font-semibold tracking-[-0.005em]">
                   {t.nav[key as keyof typeof t.nav] as string}
                   {key === "library" && libraryLock && (
-                    <span className="caps inline-flex items-center gap-1 rounded-xs bg-raised px-1.5 py-0.5 text-[9.5px] text-fg-2">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-line px-1.5 py-px text-[11px] font-medium text-fg-2">
                       <Lock width={10} height={10} aria-hidden="true" />
                       {libraryLock}
                     </span>
@@ -132,6 +133,7 @@ export default function NavMenu({
                   {t.nav.desc[key as keyof typeof t.nav.desc]}
                 </span>
               </span>
+              {active && <span aria-hidden="true" className="ink-dot mr-1 size-2.5 shrink-0 rounded-full" />}
             </Link>
           );
         })}

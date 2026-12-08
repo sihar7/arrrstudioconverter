@@ -14,6 +14,28 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-09-studio-kertas",
+    date: "2026-12-09",
+    text: {
+      id: {
+        title: "Tampilan baru yang lebih mudah dipakai",
+        body: [
+          "Semua halaman, di web maupun aplikasi desktop, dapat tampilan baru yang hangat, dengan mode terang dan gelap yang dirancang ulang.",
+          "Tiap halaman kini punya satu tombol utama yang jelas dan langkah bernomor, jadi kamu langsung tahu harus mulai dari mana. Pengaturan teknis dilipat sampai kamu butuh.",
+          "Semua fitur tetap sama dan di tempat yang mudah ditemukan.",
+        ],
+      },
+      en: {
+        title: "A fresh look that's easier to use",
+        body: [
+          "Every page, on the web and in the desktop app, has a new warm look, with redesigned light and dark modes.",
+          "Each page now has one clear main button and numbered steps, so you know where to start. Technical settings stay folded until you need them.",
+          "All features work the same and are easy to find.",
+        ],
+      },
+    },
+  },
+  {
     id: "2026-12-01-clear-errors",
     date: "2026-12-01",
     text: {

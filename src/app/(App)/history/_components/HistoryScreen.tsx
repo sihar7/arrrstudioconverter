@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { withBase } from "@/Url/Url";
 import dynamic from "next/dynamic";
-import { ClockRotateRight, Download, Globe, ListSelect, Lock, Refresh, Search, Trash, Upload, Xmark } from "iconoir-react";
+import { ArrowUpRight, Download, Globe, ListSelect, Lock, Refresh, Search, Trash, Upload, Xmark } from "iconoir-react";
 import { useHistoryQuery, useMeQuery } from "@/store/api/baseApi";
 import { useAppSelector } from "@/store/hooks";
 import { shortName } from "@/lib/shortName";
@@ -11,15 +11,15 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/hooks/useT";
 import { useSelectMode } from "@/hooks/useSelectMode";
 import SelectionDock from "@/components/shared/SelectionDock";
-import PageHeader from "@/components/shared/PageHeader";
 import { AccountPicker } from "@/components/shared/RobloxAccounts";
 import PageLoader from "@/components/shared/PageLoader";
-import CardBox from "@/components/shared/CardBox";
-import EmptyState from "@/components/shared/EmptyState";
 import Button, { buttonClass } from "@/components/ui/Button";
 import Skeleton from "@/components/ui/Skeleton";
-import { inputClass } from "@/components/ui/Field";
 import HistoryRow from "./HistoryRow";
+import IllEmpty from "./IllEmpty";
+import MoreMenu from "./MoreMenu";
+import PageHero, { HeroStat, SEARCH_PILL } from "./PageHero";
+import { FilterSelect } from "../../youtube/_components/SearchControls";
 import DeleteDialog from "./DeleteDialog";
 import { useHistoryActions } from "../_hooks/useHistoryActions";
 import { artistOf, coverUrlOf, genreOf, useHistoryCovers } from "../_hooks/useHistoryCovers";
@@ -27,7 +27,20 @@ import { coverAssetId } from "@/lib/coverDecal";
 import type { ExportRow } from "@/lib/assetExport";
 import { robloxPlayback } from "@/lib/robloxPlayback";
 import { DEFAULT_OPTIONS } from "@/lib/schemas/convert.schema";
-import { canGoPublic, canUploadItem, dayLabel, filterHistory, filterMatch, groupByDay, HISTORY_FILTERS, isFailed, needsCheck, quickMatch, type HistoryFilter, type QuickSelect } from "../_utils/helpers";
+import {
+  canGoPublic,
+  canUploadItem,
+  dayLabel,
+  filterHistory,
+  filterMatch,
+  groupByDay,
+  HISTORY_FILTERS,
+  isFailed,
+  needsCheck,
+  quickMatch,
+  type HistoryFilter,
+  type QuickSelect,
+} from "../_utils/helpers";
 import type { HistoryItem } from "@/type/history";
 import LoginLinks from "@/components/shared/LoginLinks";
 
@@ -35,9 +48,15 @@ const RobloxUploadDialog = dynamic(() => import("@/components/roblox/RobloxUploa
   ssr: false,
   loading: () => <PageLoader variant="inline" />,
 });
-const PermissionDialog = dynamic(() => import("./PermissionDialog"), { ssr: false });
-const ExportDialog = dynamic(() => import("@/components/shared/ExportDialog"), { ssr: false });
-const BulkUploadDialog = dynamic(() => import("./BulkUploadDialog"), { ssr: false });
+const PermissionDialog = dynamic(() => import("./PermissionDialog"), {
+  ssr: false,
+});
+const ExportDialog = dynamic(() => import("@/components/shared/ExportDialog"), {
+  ssr: false,
+});
+const BulkUploadDialog = dynamic(() => import("./BulkUploadDialog"), {
+  ssr: false,
+});
 
 /** Baris ekspor: hanya yang sudah punya asset ID di Roblox; artis & kategori dari katalog musik / judul */
 /**
@@ -49,12 +68,7 @@ const playbackOf = (i: HistoryItem, restoreMode: boolean) => {
   return restoreMode && pb.speed !== 1 ? pb.restoreSpeed : 1;
 };
 
-const exportRows = (
-  list: HistoryItem[],
-  artists: Record<string, string | null>,
-  genres: Record<string, string | null>,
-  restoreMode: boolean,
-): ExportRow[] =>
+const exportRows = (list: HistoryItem[], artists: Record<string, string | null>, genres: Record<string, string | null>, restoreMode: boolean): ExportRow[] =>
   list.flatMap((i) => {
     if (!i.roblox?.assetId) return [];
     const artist = artistOf(i, artists);
@@ -73,9 +87,9 @@ const exportRows = (
 
 function ListSkeleton() {
   return (
-    <ul aria-hidden="true">
+    <ul aria-hidden="true" className="border-t-[1.5px] border-fg">
       {[0, 1, 2, 3].map((i) => (
-        <li key={i} className="flex items-center gap-4 border-b border-line/60 px-5 py-4">
+        <li key={i} className="flex items-center gap-4 border-b border-[var(--hairline)] px-2 py-4 sm:px-3">
           <Skeleton className="size-14 shrink-0 sm:size-16" />
           <div className="flex flex-1 flex-col gap-2">
             <Skeleton className="h-4 w-3/4" />
@@ -93,7 +107,9 @@ export default function HistoryScreen() {
   const h = t.history;
   const { data: me, isLoading: meLoading } = useMeQuery();
   const loggedIn = Boolean(me?.user);
-  const { data, isLoading, isFetching, refetch } = useHistoryQuery(undefined, { skip: !loggedIn });
+  const { data, isLoading, isFetching, refetch } = useHistoryQuery(undefined, {
+    skip: !loggedIn,
+  });
   const roblox = useAppSelector((s) => s.roblox);
   // Sama dengan chip PlaybackSpeed di baris riwayat (ikut ke file ekspor)
   const restoreMode = useAppSelector((s) => s.converter.robloxMode === "restore");
@@ -109,7 +125,10 @@ export default function HistoryScreen() {
   const [wipeAll, setWipeAll] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   // Upload massal: daftar dikunci saat dialog dibuka (pilihan bisa berubah setelah riwayat dimuat ulang)
-  const [bulkFor, setBulkFor] = useState<{ items: HistoryItem[]; skipped: number } | null>(null);
+  const [bulkFor, setBulkFor] = useState<{
+    items: HistoryItem[];
+    skipped: number;
+  } | null>(null);
 
   const items = useMemo(() => data?.items ?? [], [data]);
   const counts = useMemo(
@@ -157,177 +176,170 @@ export default function HistoryScreen() {
 
   if (!loggedIn) {
     return (
-      <div className="flex flex-col gap-8">
-        <PageHeader eyebrow={h.eyebrow} title={h.title} sub={h.sub} />
-        <CardBox>
-          <EmptyState
-            icon={<ClockRotateRight width={22} height={22} />}
-            title={h.loginTitle}
-            sub={h.loginSub}
-            action={
-              <LoginLinks next="/history" />
-            }
-          />
-        </CardBox>
+      <div className="flex flex-col gap-10 desk:gap-5">
+        <PageHero title={h.title} sub={h.sub} />
+        <IllEmpty ill="icon-history" title={h.loginTitle} sub={h.loginSub} action={<LoginLinks next="/history" />} />
       </div>
     );
   }
 
   const quickOptions: QuickSelect[] = ["all", "expired", "local", "rejected"];
+  const readyCount = items.filter(canUploadItem).length;
+  // Pilihan "Tampilkan": hanya status yang ada isinya, jumlahnya ikut di label
+  const filterOptions = Object.fromEntries(
+    HISTORY_FILTERS.filter((k) => k === "all" || counts[k]).map((k) => [k, `${h.statusTabs[k]} · ${counts[k]}`]),
+  ) as Record<string, string>;
 
   return (
-    <div className={cn("flex flex-col gap-8", selecting && "pb-36")}>
-      <PageHeader
-        eyebrow={h.eyebrow}
+    <div className={cn("flex flex-col gap-10 desk:gap-5", selecting && "pb-36")}>
+      <PageHero
         title={h.title}
         sub={h.sub}
-        actions={
-          <>
-            <AccountPicker />
-            {hasRoblox && (
-              <Button variant="ghost" loading={actions.checking} icon={<Refresh width={16} height={16} />} onClick={() => actions.checkAll(items)}>
-                {actions.checking ? h.checking : h.checkStatus}
-              </Button>
-            )}
-            {publicCandidates.length > 0 && (
-              <Button variant="tonal" loading={actions.publishing} icon={<Globe width={16} height={16} />} onClick={() => actions.publishMany(publicCandidates)}>
-                {h.publicBulk} <span className="font-mono text-fg-3">{publicCandidates.length}</span>
-              </Button>
-            )}
-            {hasAsset && (
-              <Button variant="tonal" icon={<Download width={16} height={16} />} onClick={() => setExportOpen(true)}>
-                {h.export}
-              </Button>
-            )}
-            {items.length > 0 && !selecting && (
-              <Button
-                variant="ghost"
-                icon={<Trash width={16} height={16} />}
-                onClick={() => {
-                  setWipeAll(true);
-                  setToDelete(items);
-                }}
-              >
-                {h.deleteAll}
-              </Button>
-            )}
-            {items.length > 0 && (
-              <Button
-                variant={selecting ? "primary" : "ghost"}
-                icon={selecting ? <Xmark width={16} height={16} /> : <ListSelect width={16} height={16} />}
-                onClick={() => (selecting ? sel.exit() : sel.start())}
-                aria-pressed={selecting}
-              >
-                {selecting ? h.selectDone : h.select}
-              </Button>
-            )}
-          </>
+        aside={
+          !isLoading && items.length === 0 ? (
+            <div className="flex lg:justify-end">
+              <AccountPicker />
+            </div>
+          ) : (
+            <HeroStat
+              value={isLoading ? "—" : items.length}
+              label={readyCount ? f(h.heroReady, { n: readyCount }) : h.heroCount}
+              extra={<AccountPicker />}
+              action={
+                hasRoblox ? (
+                  <Button variant="primary" loading={actions.checking} icon={<Refresh aria-hidden="true" />} onClick={() => actions.checkAll(items)}>
+                    {actions.checking ? h.checking : h.checkStatus}
+                  </Button>
+                ) : (
+                  <a href={withBase("/converter")} className={buttonClass("primary")}>
+                    {h.newConvert}
+                    <ArrowUpRight aria-hidden="true" />
+                  </a>
+                )
+              }
+            />
+          )
         }
       />
 
-      {/* Jumlah Semua / Di Roblox / Direview sudah ada di tab filter di bawah → baris statistik terpisah dihapus (tidak dobel) */}
-      <CardBox className="rise overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:px-5">
-          <div className="relative flex-1">
-            <Search width={16} height={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-fg-3" aria-hidden="true" />
-            <input
-              type="search"
-              aria-label={h.search}
-              placeholder={h.search}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              // !pl: desk:px-3 di inputClass menimpa pl-10 → ikon menimpa teks placeholder
-              className={`${inputClass} !pl-10`}
+      {isLoading ? (
+        <ListSkeleton />
+      ) : items.length === 0 ? (
+        <IllEmpty
+          ill="start"
+          wide
+          title={h.emptyTitle}
+          sub={h.emptySub}
+          action={
+            <a href={withBase("/converter")} className={buttonClass("primary", "lg")}>
+              {h.newConvert}
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+          }
+        />
+      ) : (
+        <section className="rise flex flex-col [animation-delay:80ms]">
+          {/* Satu baris alat: cari · tampilkan (filter status) · pilih · lainnya */}
+          <div className="flex flex-wrap items-center gap-2 pb-4 desk:pb-3">
+            <label className="relative min-w-0 flex-1 basis-full md:basis-auto">
+              <span className="sr-only">{h.search}</span>
+              <Search width={17} height={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-fg-3" aria-hidden="true" />
+              <input type="search" placeholder={h.search} value={query} onChange={(e) => setQuery(e.target.value)} className={SEARCH_PILL} />
+            </label>
+            <FilterSelect label={h.show} value={active} options={filterOptions} changed={active !== "all"} onPick={(v) => setFilter(v as HistoryFilter)} />
+            <Button
+              data-select-toggle
+              variant={selecting ? "primary" : "ghost"}
+              icon={selecting ? <Xmark aria-hidden="true" /> : <ListSelect aria-hidden="true" />}
+              onClick={() => (selecting ? sel.exit() : sel.start())}
+              aria-pressed={selecting}
+              className="ml-auto md:ml-0"
+            >
+              {selecting ? h.selectDone : h.select}
+            </Button>
+            <MoreMenu
+              label={h.more}
+              items={[
+                publicCandidates.length > 0 && {
+                  key: "public",
+                  label: h.publicBulk,
+                  hint: publicCandidates.length,
+                  icon: <Globe aria-hidden="true" />,
+                  disabled: actions.publishing,
+                  onClick: () => void actions.publishMany(publicCandidates),
+                },
+                hasAsset && {
+                  key: "export",
+                  label: h.export,
+                  icon: <Download aria-hidden="true" />,
+                  onClick: () => setExportOpen(true),
+                },
+                failedItems.length > 0 &&
+                  !selecting && {
+                    key: "failed",
+                    label: h.statusTabs.failed,
+                    hint: failedItems.length,
+                    icon: <Trash aria-hidden="true" />,
+                    danger: true,
+                    onClick: () => setToDelete(failedItems),
+                  },
+                !selecting && {
+                  key: "wipe",
+                  label: h.deleteAll,
+                  hint: items.length,
+                  icon: <Trash aria-hidden="true" />,
+                  danger: true,
+                  onClick: () => {
+                    setWipeAll(true);
+                    setToDelete(items);
+                  },
+                },
+              ]}
             />
           </div>
-        </div>
 
-        {/* Tab status + jumlahnya; tab "Gagal" punya aksi hapus semua yang gagal */}
-        <div className="flex items-center justify-between gap-3 border-b border-line px-5">
-          <div role="tablist" aria-label="Filter" className="thin-scroll -mx-2 flex overflow-x-auto">
-            {HISTORY_FILTERS.map((k) => {
-              const n = counts[k];
-              return (
-                <button
-                  key={k}
-                  type="button"
-                  role="tab"
-                  aria-selected={active === k}
-                  disabled={k !== "all" && !n}
-                  onClick={() => setFilter(k)}
-                  className={cn(
-                    "state-layer relative flex h-11 shrink-0 cursor-pointer items-center gap-1.5 px-2.5 text-[13px] font-semibold transition-colors disabled:cursor-default disabled:opacity-35",
-                    active === k ? "text-fg" : "text-fg-3 hover:text-fg-2",
-                  )}
-                >
-                  {h.statusTabs[k]}
-                  <span className={cn("font-mono text-[11px] tabular-nums", k === "failed" && n ? "text-err" : "text-fg-3")}>{n}</span>
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "absolute inset-x-2 bottom-0 h-0.5 bg-accent transition-transform duration-300 ease-[var(--ease)]",
-                      active === k ? "scale-x-100" : "scale-x-0",
-                    )}
-                  />
-                </button>
-              );
-            })}
+          {selecting && <p className="fade-swap pb-3 text-[13px] text-fg-3 max-sm:hidden">{h.selectHint}</p>}
+
+          {/* Tracklist: garis tinta di atas, baris dipisah garis rambut, dikelompokkan per hari */}
+          <div aria-busy={isFetching} className={cn("border-t-[1.5px] border-fg transition-opacity", isFetching && "opacity-70")}>
+            {shown.length === 0 ? (
+              <div className="flex flex-col items-center gap-4 px-6 py-14 text-center">
+                <p className="text-[14.5px] text-fg-2">{h.noResult}</p>
+                <Button size="sm" variant="ghost" onClick={() => (setQuery(""), setFilter("all"))}>
+                  {h.filterAll}
+                </Button>
+              </div>
+            ) : (
+              groups.map((g) => (
+                <section key={g.day} aria-label={dayLabel(g.day, t, lang)}>
+                  <h2 className="flex items-baseline gap-2 px-1 pb-1 pt-6 text-[13px] font-semibold text-fg-2 desk:pt-4 desk:text-[12px]">
+                    {dayLabel(g.day, t, lang)}
+                    <span className="font-normal tabular-nums text-fg-3">{g.items.length}</span>
+                  </h2>
+                  <ul>
+                    {g.items.map((item) => (
+                      <HistoryRow
+                        key={item.id}
+                        item={item}
+                        coverUrl={coverUrlOf(item, covers)}
+                        coverBusy={actions.coverBusy.includes(item.id)}
+                        selecting={selecting}
+                        selected={picked.has(item.id)}
+                        onToggle={(shift) => sel.toggle(item.id, shift)}
+                        onLongPress={() => sel.start(item.id)}
+                        onUpload={() => setUploadFor(item)}
+                        onPermission={() => setPermFor([item])}
+                        onUploadCover={() => actions.uploadCover(item, coverUrlOf(item, covers))}
+                        onDelete={() => setToDelete([item])}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              ))
+            )}
           </div>
-          {active === "failed" && failedItems.length > 0 && !selecting && (
-            <Button size="sm" variant="danger" icon={<Trash width={14} height={14} />} onClick={() => setToDelete(failedItems)} className="shrink-0">
-              {f(h.deleteFailed, { n: failedItems.length })}
-            </Button>
-          )}
-        </div>
-
-        {selecting && <p className="fade-swap border-b border-[var(--hairline)] px-5 py-2.5 text-[13px] text-fg-3">{h.selectHint}</p>}
-
-        {isLoading ? (
-          <ListSkeleton />
-        ) : items.length === 0 ? (
-          <EmptyState
-            icon={<ClockRotateRight width={22} height={22} />}
-            title={h.emptyTitle}
-            sub={h.emptySub}
-            action={
-              <a href={withBase("/converter")} className={buttonClass("primary")}>
-                {t.landing.ctaStart}
-              </a>
-            }
-          />
-        ) : shown.length === 0 ? (
-          <p className="px-5 py-12 text-center text-[14px] text-fg-3">{h.noResult}</p>
-        ) : (
-          <div aria-busy={isFetching} className={cn("transition-opacity", isFetching && "opacity-70")}>
-            {groups.map((g) => (
-              <section key={g.day} aria-label={dayLabel(g.day, t, lang)}>
-                <h2 className="caps flex items-center justify-between border-b border-line/60 bg-bg/40 px-5 py-2 text-[10.5px] text-fg-3">
-                  <span>{dayLabel(g.day, t, lang)}</span>
-                  <span className="font-mono normal-case tracking-normal">{g.items.length}</span>
-                </h2>
-                <ul>
-                  {g.items.map((item) => (
-                    <HistoryRow
-                      key={item.id}
-                      item={item}
-                      coverUrl={coverUrlOf(item, covers)}
-                      coverBusy={actions.coverBusy.includes(item.id)}
-                      selecting={selecting}
-                      selected={picked.has(item.id)}
-                      onToggle={(shift) => sel.toggle(item.id, shift)}
-                      onLongPress={() => sel.start(item.id)}
-                      onUpload={() => setUploadFor(item)}
-                      onPermission={() => setPermFor([item])}
-                      onUploadCover={() => actions.uploadCover(item, coverUrlOf(item, covers))}
-                      onDelete={() => setToDelete([item])}
-                    />
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-        )}
-      </CardBox>
+        </section>
+      )}
 
       {/* Dock aksi mode pilih — melayang di atas tab bar HP */}
       <SelectionDock
@@ -337,14 +349,24 @@ export default function HistoryScreen() {
         onExit={sel.exit}
         quick={quickOptions.map((q) => {
           const ids = shown.filter(quickMatch[q]).map((i) => i.id);
-          return { key: q, label: h.quick[q], n: ids.length, onClick: () => sel.pick(ids) };
+          return {
+            key: q,
+            label: h.quick[q],
+            n: ids.length,
+            onClick: () => sel.pick(ids),
+          };
         })}
       >
         <Button
           variant="primary"
           size="sm"
           disabled={!uploadable.length}
-          onClick={() => setBulkFor({ items: uploadable, skipped: selected.length - uploadable.length })}
+          onClick={() =>
+            setBulkFor({
+              items: uploadable,
+              skipped: selected.length - uploadable.length,
+            })
+          }
           icon={<Upload aria-hidden="true" />}
         >
           {h.bulk.action}
@@ -364,7 +386,14 @@ export default function HistoryScreen() {
         </Button>
       </SelectionDock>
 
-      <DeleteDialog all={wipeAll} items={toDelete} hasKey={Boolean(roblox.apiKey)} busy={actions.deleting} onClose={() => (setToDelete(null), setWipeAll(false))} onConfirm={confirmDelete} />
+      <DeleteDialog
+        all={wipeAll}
+        items={toDelete}
+        hasKey={Boolean(roblox.apiKey)}
+        busy={actions.deleting}
+        onClose={() => (setToDelete(null), setWipeAll(false))}
+        onConfirm={confirmDelete}
+      />
 
       {uploadFor && (
         <RobloxUploadDialog

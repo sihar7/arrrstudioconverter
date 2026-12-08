@@ -12,7 +12,7 @@ import { getDesktop } from "@/type/desktop";
 import Button from "@/components/ui/Button";
 
 /**
- * Transport bar di dasar area kerja (acuan: control bar Logic Pro + player Splice):
+ * Transport bar di dasar area kerja = strip tinta di dua tema (acuan: control bar Logic Pro + player Splice):
  * kiri mini-player preview · tengah "LCD" status antrean (klik → Converter) · kanan Convert & folder simpan.
  */
 export default function TransportBar() {
@@ -25,14 +25,14 @@ export default function TransportBar() {
   const desktop = getDesktop();
 
   return (
-    <footer className="fixed bottom-0 right-0 z-40 grid h-[var(--dock-h)] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 border-t border-[var(--hairline)] bg-[var(--glass)] px-4 backdrop-blur-xl backdrop-saturate-150 transition-[left] duration-[var(--spring-dur)] ease-[var(--spring)] left-[var(--side-w)] max-[979px]:grid-cols-[auto_minmax(0,1fr)_auto]">
+    <footer className="transport-ink fixed bottom-0 right-0 z-40 grid h-[var(--dock-h)] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-4 transition-[left] duration-[var(--spring-dur)] ease-[var(--spring)] left-[var(--side-w)] max-[979px]:grid-cols-[auto_minmax(0,1fr)_auto]">
       <MiniPlayer />
       <QueueLcd />
       <div className="flex items-center justify-end gap-1.5">
         {ready > 0 && (
           <Button
             size="sm"
-            variant="primary"
+            variant="brand"
             onClick={() => {
               dispatch(enqueue());
               if (!pathname.startsWith("/converter")) router.push("/converter");
@@ -48,7 +48,7 @@ export default function TransportBar() {
             onClick={() => desktop.openDownloadsFolder()}
             aria-label={t.desktop.openFolder}
             title={t.desktop.openFolder}
-            className="grid size-10 cursor-pointer place-items-center rounded-[10px] text-fg-3 transition-colors hover:bg-fg/[0.07] hover:text-fg active:scale-95"
+            className="grid size-10 cursor-pointer place-items-center rounded-full text-ink-fg-2 transition-colors hover:bg-ink-fg/[0.1] hover:text-ink-fg active:translate-y-px"
           >
             <Folder width={18} height={18} strokeWidth={1.8} />
           </button>
@@ -67,12 +67,12 @@ function MiniPlayer() {
 
   if (!track) {
     return (
-      <div className="flex min-w-0 items-center gap-3 text-fg-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-[9px] bg-fg/[0.06] ring-1 ring-inset ring-[var(--hairline)]">
+      <div className="flex min-w-0 items-center gap-3 text-ink-fg-2">
+        <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-ink-fg/[0.08]">
           <MusicDoubleNote width={18} height={18} />
         </span>
         <span className="min-w-0 max-[1179px]:hidden">
-          <span className="block truncate text-[12.5px] font-medium text-fg-2">{s.nothingPlaying}</span>
+          <span className="block truncate text-[12.5px] font-medium text-ink-fg">{s.nothingPlaying}</span>
           <span className="block truncate text-[11.5px]">{s.nothingPlayingSub}</span>
         </span>
       </div>
@@ -97,7 +97,7 @@ function MiniPlayer() {
         type="button"
         onClick={() => previewPlayer.toggle(track)}
         aria-label={playing ? s.pause : s.play}
-        className="relative size-10 shrink-0 cursor-pointer overflow-hidden rounded-[9px] bg-fg/[0.06] active:scale-95"
+        className="relative size-10 shrink-0 cursor-pointer overflow-hidden rounded-[10px] bg-ink-fg/[0.08] active:translate-y-px"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={track.cover} alt="" className="size-full object-cover" />
@@ -110,11 +110,11 @@ function MiniPlayer() {
           <p className="min-w-0 flex-1 truncate text-[12.5px] font-semibold" title={track.title}>
             {track.title}
           </p>
-          <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-fg-3">
+          <span className="shrink-0 font-mono text-[10.5px] tabular-nums text-ink-fg-2">
             {formatDuration(time)} / {formatDuration(duration || null)}
           </span>
         </div>
-        <p className="truncate text-[11.5px] text-fg-3">{track.artist}</p>
+        <p className="truncate text-[11.5px] text-ink-fg-2">{track.artist}</p>
         {/* Scrubber: klik/seret untuk lompat, panah kiri/kanan ±5 detik */}
         <div
           ref={bar}
@@ -133,10 +133,10 @@ function MiniPlayer() {
           onKeyDown={onKey}
           className="group/bar mt-1 flex h-2.5 cursor-pointer items-center"
         >
-          <div className="relative h-[3px] w-full rounded-full bg-fg/[0.1]">
-            <div className="absolute inset-y-0 left-0 rounded-full bg-fg/80" style={{ width: `${pct}%` }} />
+          <div className="relative h-[3px] w-full rounded-full bg-ink-fg/[0.15]">
+            <div className="absolute inset-y-0 left-0 rounded-full bg-brand" style={{ width: `${pct}%` }} />
             <span
-              className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-fg shadow transition-transform duration-150 group-hover/bar:scale-100 group-focus-visible/bar:scale-100"
+              className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-ink-fg shadow transition-transform duration-150 group-hover/bar:scale-100 group-focus-visible/bar:scale-100"
               style={{ left: `${pct}%` }}
             />
           </div>
@@ -147,7 +147,7 @@ function MiniPlayer() {
         onClick={() => previewPlayer.stop()}
         aria-label={s.close}
         title={s.close}
-        className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-[8px] text-fg-3 opacity-0 transition-[opacity,color] hover:bg-fg/[0.07] hover:text-fg focus-visible:opacity-100 group-hover/mp:opacity-100 max-[979px]:hidden"
+        className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-ink-fg-2 opacity-0 transition-[opacity,color] hover:bg-ink-fg/[0.1] hover:text-ink-fg focus-visible:opacity-100 group-hover/mp:opacity-100 max-[979px]:hidden"
       >
         <Xmark width={15} height={15} />
       </button>
@@ -185,33 +185,33 @@ function QueueLcd() {
       type="button"
       onClick={() => router.push("/converter")}
       title={s.openQueue}
-      className="lcd group/lcd relative flex h-11 w-[clamp(260px,32vw,440px)] cursor-pointer items-center gap-3 overflow-hidden rounded-[12px] px-2.5 text-left transition-[scale] active:scale-[0.985] max-[979px]:w-full"
+      className="lcd group/lcd relative flex h-11 w-[clamp(260px,32vw,440px)] cursor-pointer items-center gap-3 overflow-hidden rounded-[10px] px-2.5 text-left transition-[background-color,translate] active:translate-y-px max-[979px]:w-full"
     >
-      <span className="relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-[7px] bg-fg/[0.07]">
+      <span className="relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-[7px] bg-ink-fg/[0.08]">
         {shown ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={shown.cover ?? shown.thumbnail} alt="" className={cn("size-full object-cover", !current && "opacity-70")} />
         ) : (
-          <MusicDoubleNote width={15} height={15} className="text-fg-3" />
+          <MusicDoubleNote width={15} height={15} className="text-ink-fg-2" />
         )}
       </span>
       <span className="min-w-0 flex-1 leading-tight">
         <span className="flex items-center gap-2">
           {current && (
-            <span className="eq shrink-0 text-accent" aria-hidden="true">
+            <span className="eq shrink-0 text-brand" aria-hidden="true">
               <i />
               <i />
               <i />
             </span>
           )}
-          <span className="truncate text-[12.5px] font-semibold text-fg">{line1}</span>
+          <span className="truncate text-[12.5px] font-semibold text-ink-fg">{line1}</span>
         </span>
-        <span className="mt-0.5 block truncate font-mono text-[10.5px] uppercase tracking-[0.06em] text-fg-3">{line2.join("  ·  ")}</span>
+        <span className="mt-0.5 block truncate font-mono text-[10.5px] tabular-nums text-ink-fg-2">{line2.join("  ·  ")}</span>
       </span>
-      <span className="shrink-0 text-[11px] font-medium text-fg-3 opacity-0 transition-opacity group-hover/lcd:opacity-100">{s.openQueue} ›</span>
+      <span className="shrink-0 text-[11px] font-medium text-ink-fg-2 opacity-0 transition-opacity group-hover/lcd:opacity-100">{s.openQueue} ›</span>
       {started.length > 0 && (
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-fg/[0.06]">
-          <span className="block h-full bg-accent transition-[width] duration-700 ease-[var(--ease)]" style={{ width: `${pct}%` }} />
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-ink-fg/[0.08]">
+          <span className="block h-full bg-brand transition-[width] duration-700 ease-[var(--ease)]" style={{ width: `${pct}%` }} />
         </span>
       )}
     </button>

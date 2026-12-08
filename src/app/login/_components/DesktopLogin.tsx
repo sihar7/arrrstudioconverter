@@ -47,12 +47,12 @@ export default function DesktopLogin({ next, errKey }: { next: string; errKey: L
       </header>
 
       <main className="grid flex-1 place-items-center px-6 py-8">
-        <div className="rise w-full max-w-[400px] rounded-[26px] border border-line/60 bg-surface/85 p-8 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.55),var(--elev-1)] backdrop-blur-xl [-webkit-app-region:no-drag] light:shadow-[0_24px_60px_-24px_rgb(0_0_0/0.25),var(--elev-1)]">
+        <div className="rise w-full max-w-[400px] rounded-[18px] border border-line/60 bg-surface p-8 shadow-[var(--elev-3)] [-webkit-app-region:no-drag] light:border-transparent">
           <div className="flex flex-col items-center text-center">
-            <span className="grid size-[76px] place-items-center rounded-[22px] border border-line/60 bg-raised shadow-[inset_0_1px_0_rgb(255_255_255/0.06),var(--elev-1)]">
+            <span className="grid size-[76px] place-items-center rounded-full bg-brand ring-[1.5px] ring-fg">
               <LogoMark size={40} priority />
             </span>
-            <h1 className="mt-6 text-[24px] font-bold tracking-[-0.025em]">{t.desktop.loginTitle}</h1>
+            <h1 className="mt-6 font-display text-[24px] font-medium tracking-[-0.03em]">{t.desktop.loginTitle}</h1>
             <p className="mt-2 max-w-[30ch] text-[14px] leading-relaxed text-fg-2">{l.sub}</p>
           </div>
 

@@ -124,14 +124,14 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
 
   return (
     <div className="fixed inset-0 z-[90] flex justify-center px-4 pt-[14vh]" onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div aria-hidden="true" className="fade-in pointer-events-none absolute inset-0 bg-[var(--scrim)] backdrop-blur-[3px]" />
+      <div aria-hidden="true" className="fade-in pointer-events-none absolute inset-0 bg-[var(--scrim)]" />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={p.placeholder}
-        className="palette-in mat relative flex max-h-[min(520px,70vh)] w-full max-w-[620px] flex-col overflow-hidden rounded-[16px] border border-line/70 bg-raised shadow-[0_24px_80px_-12px_rgb(0_0_0/0.55),0_0_0_0.5px_rgb(255_255_255/0.04)]"
+        className="palette-in relative flex max-h-[min(520px,70vh)] w-full max-w-[620px] flex-col overflow-hidden rounded-[14px] border border-line bg-surface shadow-[var(--elev-3)]"
       >
-        <label className="flex h-14 shrink-0 items-center gap-3 border-b border-[var(--hairline)] px-4">
+        <label className="flex h-14 shrink-0 items-center gap-3 border-b border-line px-4">
           <Search width={18} height={18} className="shrink-0 text-fg-3" />
           <input
             ref={input}
@@ -153,9 +153,9 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             aria-expanded="true"
             aria-controls="palette-list"
             aria-activedescendant={cmds[active] ? `cmd-${cmds[active].id}` : undefined}
-            className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-fg outline-none placeholder:text-fg-3"
+            className="h-full min-w-0 flex-1 bg-transparent text-[15px] text-fg outline-none placeholder:text-fg-3 focus-visible:outline-none"
           />
-          <kbd className="shrink-0 rounded-[5px] bg-fg/[0.07] px-1.5 py-0.5 font-sans text-[11px] text-fg-3">Esc</kbd>
+          <kbd className="shrink-0 rounded-[5px] border border-line px-1.5 py-0.5 font-sans text-[11px] text-fg-3">Esc</kbd>
         </label>
         <ul ref={list} id="palette-list" role="listbox" className="thin-scroll min-h-0 flex-1 overflow-y-auto p-2">
           {cmds.length === 0 && <li className="px-3 py-8 text-center text-[13.5px] text-fg-3">{p.empty}</li>}
@@ -164,7 +164,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             lastGroup = c.group;
             return (
               <li key={c.id} role="presentation">
-                {header && <p className="px-2.5 pb-1 pt-2 text-[11px] font-semibold text-fg-3 first:pt-1">{c.group === "nav" ? p.nav : p.actions}</p>}
+                {header && <p className="side-group px-2.5 pb-1 pt-2 text-[11.5px] font-semibold text-fg-3 first:pt-1">{c.group === "nav" ? p.nav : p.actions}</p>}
                 <button
                   type="button"
                   id={`cmd-${c.id}`}
@@ -174,11 +174,11 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
                   onPointerMove={() => i !== active && setSel(i)}
                   onClick={() => run(c)}
                   className={cn(
-                    "flex h-10 w-full cursor-pointer items-center gap-3 rounded-[9px] px-2.5 text-left text-[14px] transition-colors duration-100",
-                    i === active ? "bg-fg/[0.09] text-fg" : "text-fg-2",
+                    "flex h-10 w-full cursor-pointer items-center gap-3 rounded-[10px] px-2.5 text-left text-[14px] transition-colors duration-100",
+                    i === active ? "bg-raised font-medium text-fg" : "text-fg-2",
                   )}
                 >
-                  <span className={cn("grid size-7 shrink-0 place-items-center rounded-[7px] bg-fg/[0.06]", i === active ? "text-fg" : "text-fg-3")}>{c.icon}</span>
+                  <span className={cn("grid size-7 shrink-0 place-items-center rounded-full transition-colors duration-100", i === active ? "ink-dot" : "bg-raised text-fg-3")}>{c.icon}</span>
                   <span className="min-w-0 flex-1 truncate">{c.label}</span>
                   {c.hint && <span className="shrink-0 truncate font-mono text-[11px] text-fg-3">{c.hint}</span>}
                 </button>
@@ -186,7 +186,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             );
           })}
         </ul>
-        <p className="shrink-0 border-t border-[var(--hairline)] px-4 py-2 text-[11.5px] text-fg-3">{p.hint}</p>
+        <p className="shrink-0 border-t border-line bg-paper px-4 py-2 text-[11.5px] text-fg-3">{p.hint}</p>
       </div>
     </div>
   );

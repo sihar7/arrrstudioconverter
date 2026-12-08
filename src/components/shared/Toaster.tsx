@@ -37,12 +37,13 @@ function ToastRow({ toast, paused }: { toast: Toast; paused: boolean }) {
   return (
     <div
       role={toast.kind === "err" ? "alert" : "status"}
-      className="group/t flex w-full items-center gap-3 rounded-[14px] border border-line/60 bg-raised/95 py-2.5 pl-2.5 pr-2 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.5),inset_0_0.5px_0_rgb(255_255_255/0.06)] backdrop-blur-xl light:bg-white/95 light:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.22),0_0_0_0.5px_rgb(0_0_0/0.06)]"
+      data-tone={toast.kind === "ok" ? "ok" : toast.kind === "err" ? "err" : undefined}
+      className="toast-paper group/t flex items-center gap-3 py-2.5 pl-4 pr-2"
     >
       <span
         className={cn(
           "grid size-8 shrink-0 place-items-center rounded-full",
-          toast.kind === "ok" ? "bg-ok/14 text-ok" : toast.kind === "err" ? "bg-err/14 text-err" : "bg-fg/[0.08] text-fg-2",
+          toast.kind === "ok" ? "bg-ok/14 text-ok" : toast.kind === "err" ? "bg-err/14 text-err" : "ink-dot",
         )}
         aria-hidden="true"
       >
@@ -132,7 +133,7 @@ export default function Toaster() {
       onFocus={() => setOpen(true)}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setOpen(false)}
       style={{ height: total }}
-      className="pointer-events-none fixed inset-x-4 bottom-4 z-[100] transition-[height] duration-300 ease-[var(--ease)] sm:left-auto sm:right-6 sm:w-[380px] desk:bottom-[calc(var(--dock-h)+14px)] desk:right-5"
+      className="pointer-events-none fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-[100] transition-[height] duration-300 ease-[var(--ease)] tabless:bottom-4 sm:left-auto sm:right-6 sm:w-[380px] desk:bottom-[calc(var(--dock-h)+14px)] desk:right-5"
     >
       {entries.map((e, i) => {
         // Terbuka: tumpuk vertikal penuh · tertutup: kartu lama mengintip PEEK px di atas, mengecil 5%/lapis
@@ -152,7 +153,7 @@ export default function Toaster() {
               // Tertutup: kartu belakang setinggi kartu depan (tepinya rata, isi tidak menyembul)
               height: !open && i > 0 ? front : undefined,
             }}
-            className={cn("toast-card absolute inset-x-0 bottom-0 origin-bottom overflow-hidden rounded-[14px]", hidden ? "pointer-events-none" : "pointer-events-auto")}
+            className={cn("toast-card absolute inset-x-0 bottom-0 origin-bottom overflow-hidden rounded-[12px]", hidden ? "pointer-events-none" : "pointer-events-auto")}
           >
             {/* Kartu di belakang dibuat redup supaya tidak bersaing dengan yang di depan */}
             <div className={cn("transition-opacity duration-300", !open && i > 0 && "opacity-70")}>{e.node}</div>

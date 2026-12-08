@@ -5,7 +5,7 @@ type Tone = "neutral" | "accent" | "ok" | "warn" | "err";
 
 const tones: Record<Tone, string> = {
   neutral: "text-fg-2",
-  accent: "text-fg",
+  accent: "text-fg [&>span:first-child]:bg-brand [&>span:first-child]:shadow-[0_0_0_1.5px_var(--fg)]",
   ok: "text-ok",
   warn: "text-warn",
   err: "text-err",
@@ -16,7 +16,7 @@ export default function Badge({ tone = "neutral", children, className, dot = tru
   return (
     <span
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full bg-current/[0.12] px-2.5 text-[12px] font-semibold desk:h-5 desk:rounded-[6px] desk:px-2 desk:text-[11px]",
+        "inline-flex h-6 items-center gap-1.5 whitespace-nowrap rounded-full border border-current/25 px-2.5 text-[12px] font-semibold desk:h-5 desk:px-2 desk:text-[11px]",
         tones[tone],
         className,
       )}

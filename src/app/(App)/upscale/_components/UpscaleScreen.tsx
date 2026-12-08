@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Download, Xmark } from "iconoir-react";
+import { Download, Refresh, Xmark } from "iconoir-react";
 import { useMeQuery } from "@/store/api/baseApi";
 import { usePlans } from "@/hooks/usePlans";
 import { isTopPlan, cheapestPlan } from "@/lib/schemas/plans";
@@ -11,10 +11,10 @@ import { useAiModel } from "@/hooks/useAiModel";
 import { MODELS } from "@/lib/ai/runtime";
 import { baseName, canvasToBlob, drawScaled, fitWithin, nextFrame, saveBlob } from "@/lib/ai/image";
 import { upscaleImage } from "@/lib/ai/pipelines";
-import CardBox, { CardHeader } from "@/components/shared/CardBox";
 import Button from "@/components/ui/Button";
 import Segmented from "@/components/ui/Segmented";
 import { SfEnlarge } from "@/components/icons/SfIcons";
+import { DrawerGroup, Status } from "@/components/imagetools/Studio";
 import ImageToolFrame, { ModelLine, PlanCap, useImageSource, useResultUrl, type ImageSource } from "@/components/imagetools/ImageToolFrame";
 
 type Scale = 2 | 4;
@@ -66,6 +66,9 @@ export default function UpscaleScreen() {
     }
   };
 
+  const plan4Name = t.plan.names[cheapestPlan((p) => p.upscaleScales.includes(4))];
+  const modelBusy = model.status === "loading" && model.progress < 1;
+
   return (
     <ImageToolFrame
       title={s.title}
@@ -82,61 +85,71 @@ export default function UpscaleScreen() {
       resultUrl={result?.url}
       busy={busy}
       progress={progress}
-      panel={
-        <CardBox>
-          <CardHeader title={s.scale} />
-          <div className="flex flex-col gap-5 p-5">
-            <Segmented
-              label={s.scale}
-              value={scale}
-              onChange={(v) => {
-                setScale(v);
-                setResult(null);
-              }}
-              options={[
-                { value: 2, label: "2×" },
-                { value: 4, label: plan4 ? "4×" : `4× · ${t.plan.names[cheapestPlan((p) => p.upscaleScales.includes(4))]}`, disabled: !plan4 },
-              ]}
-            />
-            <p className="-mt-2 text-[12.5px] leading-relaxed text-fg-3">{s.tip}</p>
-
-            <div className="flex flex-col gap-1 border-t border-[var(--hairline)] pt-4">
-              <p className="text-[14px] font-medium">{g.output}</p>
-              <p className="text-[13px] tabular-nums text-fg-2">{outSize ? f(g.outputSize, outSize) : "—"}</p>
-            </div>
-            {pro && (
-              <div className="flex flex-col gap-1">
-                <p className="flex items-center gap-2 text-[13px] font-semibold text-fg">
-                  <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" /> {g.proMode}
-                </p>
-                <p className="text-[12.5px] leading-relaxed text-fg-3">{f(s.proHint, { max: plan.imageMaxSide })}</p>
-              </div>
-            )}
-            <PlanCap plan={planId} planName={t.plan.names[planId]} max={plan.imageMaxSide} scaledFrom={scaledFrom} top={isTopPlan(planId)} />
-
-            <div className="flex flex-col gap-2">
-              {busy ? (
-                <Button variant="ghost" size="lg" className="w-full" icon={<Xmark width={18} height={18} />} onClick={() => (cancelled.current = true)}>
-                  {progress != null ? f(s.progress, { pct: Math.round(progress * 100) }) : g.processing} · {s.cancel}
-                </Button>
-              ) : (
-                <Button variant="primary" size="lg" className="w-full" icon={<SfEnlarge size={20} />} disabled={!source} onClick={() => source && void run(source)}>
-                  {result ? s.rerun : s.run}
-                </Button>
-              )}
-              <Button
-                variant="tonal"
-                className="w-full"
-                icon={<Download width={18} height={18} />}
-                disabled={!result || busy}
-                onClick={() => result && source && saveBlob(result.blob, `${baseName(source.file.name)}-${scale}x.png`)}
-              >
-                {g.download}
-              </Button>
-            </div>
+      steps={s.how}
+      lead={
+        <div className="flex items-center gap-3">
+          <span className="text-[14px] font-semibold text-fg-2 max-sm:hidden desk:text-[12.5px]">{s.scale}</span>
+          <Segmented
+            label={s.scale}
+            value={scale}
+            onChange={(v) => {
+              setScale(v);
+              setResult(null);
+            }}
+            className="min-w-0 flex-1 sm:w-[220px]"
+            options={[
+              { value: 2, label: "2×" },
+              { value: 4, label: plan4 ? "4×" : `4× · ${plan4Name}`, disabled: !plan4 || busy },
+            ]}
+          />
+        </div>
+      }
+      status={
+        model.status === "error" || (modelBusy && busy) ? (
+          <ModelLine model={MODELS.upscale} state={model} />
+        ) : busy ? (
+          <Status tone="busy">{progress != null ? f(s.progress, { pct: Math.round(progress * 100) }) : g.processing}</Status>
+        ) : result ? (
+          <Status tone="ok">{f(g.readyPng, { w: result.w, h: result.h })}</Status>
+        ) : scaledFrom ? (
+          <Status tone="warn">{f(g.capScaled, { from: scaledFrom, plan: t.plan.names[planId] })}</Status>
+        ) : outSize ? (
+          <Status>{f(s.willBe, outSize)}</Status>
+        ) : null
+      }
+      actions={
+        busy ? (
+          <Button variant="outline" size="lg" icon={<Xmark width={18} height={18} />} onClick={() => (cancelled.current = true)}>
+            {s.cancel}
+          </Button>
+        ) : result ? (
+          <>
+            <Button variant="subtle" icon={<Refresh width={18} height={18} />} onClick={() => source && void run(source)}>
+              {s.rerun}
+            </Button>
+            <Button variant="primary" size="lg" icon={<Download width={18} height={18} />} onClick={() => source && saveBlob(result.blob, `${baseName(source.file.name)}-${scale}x.png`)}>
+              {g.download}
+            </Button>
+          </>
+        ) : (
+          <Button variant="primary" size="lg" icon={<SfEnlarge size={20} />} disabled={!source} onClick={() => source && void run(source)}>
+            {s.run}
+          </Button>
+        )
+      }
+      drawer={
+        <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+          <DrawerGroup title={g.quality}>
+            <PlanCap plan={planId} planName={t.plan.names[planId]} max={plan.imageMaxSide} top={isTopPlan(planId)} />
+            {!plan4 && <p className="text-[13px] leading-relaxed text-fg-3">4×: {f(g.locked, { plan: plan4Name })}.</p>}
+            {pro && <p className="text-[13px] leading-relaxed text-fg-3">{g.proMode} — {f(s.proHint, { max: plan.imageMaxSide })}</p>}
+            <p className="text-[13px] leading-relaxed text-fg-3">{s.tip}</p>
+          </DrawerGroup>
+          <DrawerGroup title={g.engine}>
             <ModelLine model={MODELS.upscale} state={model} />
-          </div>
-        </CardBox>
+            <p className="text-[13px] leading-relaxed text-fg-3">{g.privacy}</p>
+          </DrawerGroup>
+        </div>
       }
     />
   );

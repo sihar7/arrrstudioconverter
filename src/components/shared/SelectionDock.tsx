@@ -13,7 +13,7 @@ export interface QuickPick {
 }
 
 /**
- * Dock mode pilih (pengganti checkbox) — kapsul kaca melayang di atas tab bar HP.
+ * Dock mode pilih (pengganti checkbox) — lembar kertas melayang di atas tab bar HP, rel amber di kiri.
  * Kiri: tombol keluar + jumlah terpilih (angka bergulir tiap berubah). Tengah: pilih cepat. Kanan: aksi.
  * Saat terbuka, FAB "ke atas" diangkat setinggi dock lewat CSS var --fab-lift.
  */
@@ -56,7 +56,7 @@ export default function SelectionDock({
         ref={ref}
         role="toolbar"
         aria-label={label}
-        className="tabbar-glass dock-in pointer-events-auto flex w-full max-w-4xl flex-col gap-2 rounded-[26px] p-2"
+        className="toast-paper dock-in pointer-events-auto flex max-w-4xl flex-col gap-2 rounded-[14px] p-2 pl-3"
       >
         <div className="flex min-w-0 items-center gap-1.5">
           <button
@@ -64,13 +64,13 @@ export default function SelectionDock({
             onClick={onExit}
             aria-label={t.common.cancel}
             title={`${t.common.cancel} (Esc)`}
-            className="ios-press grid size-10 shrink-0 cursor-pointer place-items-center rounded-full bg-fg/[0.08] text-fg-2 hover:text-fg"
+            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-[1.5px] border-line text-fg-2 transition-colors hover:border-fg hover:text-fg active:translate-y-px"
           >
             <Xmark width={18} height={18} />
           </button>
           <p className="flex shrink-0 items-baseline gap-1.5 px-1.5 text-[15px] font-semibold" aria-live="polite">
             {count > 0 && (
-              <span key={count} className="count-roll inline-block tabular-nums">
+              <span key={count} className="count-roll ink-dot inline-grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-[13px] tabular-nums">
                 {count}
               </span>
             )}
@@ -84,7 +84,7 @@ export default function SelectionDock({
                   type="button"
                   disabled={q.n === 0}
                   onClick={q.onClick}
-                  className="ios-press inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-fg/[0.06] px-3.5 text-[13px] font-semibold text-fg-2 hover:bg-fg/[0.1] hover:text-fg disabled:cursor-not-allowed disabled:opacity-35"
+                  className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-line px-3.5 text-[13px] font-semibold text-fg-2 transition-colors hover:border-fg hover:text-fg active:translate-y-px disabled:cursor-not-allowed disabled:opacity-35"
                 >
                   {q.label}
                   <span className="tabular-nums text-fg-3">{q.n}</span>
@@ -95,7 +95,7 @@ export default function SelectionDock({
         </div>
 
         {/* Baris aksi — wrap rapi di HP, rata kanan di layar lebar */}
-        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--hairline)] px-1 pt-2 sm:justify-end">{children}</div>
+        <div className="flex flex-wrap items-center gap-2 border-t border-line px-1 pt-2 sm:justify-end">{children}</div>
       </div>
     </div>
   );

@@ -6,8 +6,9 @@ import { useT } from "@/hooks/useT";
 import { useMeQuery } from "@/store/api/baseApi";
 import { useToast } from "@/hooks/useToast";
 import { ApiError } from "@/lib/utils";
-import PageHeader from "@/components/shared/PageHeader";
-import CardBox from "@/components/shared/CardBox";
+import Segmented from "@/components/ui/Segmented";
+import { Ill } from "@/components/imagetools/Fold";
+import { ActionBar, Drawer, DrawerGroup, Stage, Status, ToolTop } from "@/components/imagetools/Studio";
 import Button from "@/components/ui/Button";
 import { SwitchTrack } from "@/components/ui/Switch";
 import PageLoader from "@/components/shared/PageLoader";
@@ -41,11 +42,11 @@ export default function ObfuscatorScreen() {
 
 function AdminOnly({ title, body }: { title: string; body: string }) {
   return (
-    <div className="mx-auto max-w-lg py-16 text-center">
-      <span className="mx-auto grid size-14 place-items-center rounded-l border border-line/60 bg-surface text-fg-3">
-        <Lock width={24} height={24} />
-      </span>
-      <h1 className="mt-6 font-display text-[26px] font-bold tracking-[-0.02em]">{title}</h1>
+    <div className="mx-auto flex max-w-lg flex-col items-center py-14 text-center">
+      <Ill name="icon-approve" w={192} h={192} small className="w-[112px]" />
+      <h1 className="mt-6 flex items-center gap-2 font-display text-[30px] font-medium tracking-[-0.03em]">
+        <Lock width={22} height={22} aria-hidden="true" /> {title}
+      </h1>
       <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-fg-2">{body}</p>
     </div>
   );
@@ -147,227 +148,145 @@ function Tool() {
   };
 
   const modeLabels: Record<Mode, string> = { basic: o.modeBasic, standard: o.modeStandard, advanced: o.modeAdvanced };
+  const lines = src ? src.split("\n").length : 0;
 
   return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
-        eyebrow={o.eyebrow}
-        title={o.title}
-        sub={o.sub}
-        actions={
-          <Button
-            variant="primary"
-            loading={busy}
-            icon={!busy ? <Lock width={16} height={16} /> : undefined}
-            onClick={run}
-          >
-            {busy ? o.processing : tab === "deobfuscate" ? o.runDeob : o.run}
-          </Button>
-        }
-      />
+    <div className="flex flex-col">
+      <ToolTop title={o.title} meta={<span className="block max-w-3xl text-pretty">{o.sub}</span>} />
 
-      {/* Tab + mode */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div role="tablist" aria-label={o.title} className="inline-flex rounded-full border border-line/60 bg-surface p-1">
-          {(["obfuscate", "deobfuscate"] as Tab[]).map((tb) => (
-            <button
-              key={tb}
-              role="tab"
-              aria-selected={tab === tb}
-              onClick={() => setTab(tb)}
-              className={cn(
-                "state-layer rounded-full px-5 py-2 text-[13px] font-semibold transition-colors",
-                tab === tb ? "bg-accent text-on-accent" : "text-fg-3 hover:text-fg",
-              )}
-            >
-              {tb === "obfuscate" ? o.tabObfuscate : o.tabDeobfuscate}
-            </button>
-          ))}
-        </div>
-
-        {tab === "obfuscate" && (
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            {/* Engine: lexer (reversible) vs AST ARR (lebih kuat, satu arah) */}
-            <div className="flex items-center gap-2.5">
-              <span className="caps text-[11px] text-fg-3">{o.engineLabel}</span>
-              <div className="inline-flex rounded-s border border-line/60 bg-surface p-1">
-                {ENGINES.map((e) => (
-                  <button
-                    key={e}
-                    onClick={() => setEngine(e)}
-                    aria-pressed={engine === e}
-                    title={o.engineHint[e]}
-                    className={cn(
-                      "state-layer rounded-[6px] px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors",
-                      engine === e ? "bg-accent text-on-accent" : "text-fg-3 hover:text-fg",
-                    )}
-                  >
-                    {e === "lexer" ? o.engineLexer : o.engineAstarr}
-                  </button>
-                ))}
+      {/* Dua lembar: sumber (kertas) → hasil (tinta) */}
+      <Stage>
+        <div className="grid gap-3 lg:grid-cols-2 sm:gap-4">
+          <section className="flex min-w-0 flex-col overflow-hidden rounded-[12px] bg-surface ring-1 ring-inset ring-line desk:rounded-[8px]">
+            <div className="flex min-h-12 items-center justify-between gap-3 px-4 pt-2">
+              <h2 className="text-[14px] font-semibold text-fg desk:text-[12.5px]">{o.inputLabel}</h2>
+              <div className="flex items-center gap-1">
+                <Button size="sm" variant="subtle" icon={<Sparks width={15} height={15} />} onClick={() => setSrc(SAMPLE)}>
+                  {o.sample}
+                </Button>
+                <Button size="sm" variant="subtle" icon={<Trash width={15} height={15} />} disabled={!src} onClick={() => setSrc("")}>
+                  {o.clear}
+                </Button>
               </div>
             </div>
+            <textarea
+              value={src}
+              onChange={(e) => setSrc(e.target.value)}
+              spellCheck={false}
+              aria-label={o.inputLabel}
+              placeholder={o.inputPh}
+              className="h-[440px] w-full resize-y bg-transparent px-4 py-3 font-mono text-[13px] leading-relaxed text-fg outline-none placeholder:text-fg-3 max-sm:h-[300px]"
+            />
+          </section>
+          <section className="flex min-w-0 flex-col overflow-hidden rounded-[12px] bg-ink text-ink-fg desk:rounded-[8px]">
+            <div className="flex min-h-12 items-center justify-between gap-3 px-4 pt-2">
+              <h2 className="text-[14px] font-semibold desk:text-[12.5px]">{tab === "deobfuscate" ? o.tabDeobfuscate : o.outputLabel}</h2>
+              <div className="flex items-center gap-1">
+                <Button size="sm" variant="subtle" className="text-ink-fg-2 hover:text-ink-fg" icon={copied ? <Check width={15} height={15} /> : <Copy width={15} height={15} />} onClick={copy} disabled={!out}>
+                  {copied ? o.copied : o.copy}
+                </Button>
+                <Button size="sm" variant="subtle" className="text-ink-fg-2 hover:text-ink-fg" icon={<Download width={15} height={15} />} onClick={download} disabled={!out}>
+                  {o.download}
+                </Button>
+              </div>
+            </div>
+            <textarea
+              value={out}
+              readOnly
+              spellCheck={false}
+              aria-label={o.outputLabel}
+              placeholder={o.outputPh}
+              className="h-[440px] w-full resize-y bg-transparent px-4 py-3 font-mono text-[13px] leading-relaxed text-ink-fg outline-none placeholder:text-ink-fg-2 max-sm:h-[300px]"
+            />
+            {note && <p className="border-t border-white/10 px-4 py-3 text-[13px] leading-relaxed text-ink-fg-2">{note}</p>}
+          </section>
+        </div>
+      </Stage>
 
-            {engine === "lexer" ? (
-              <div className="flex items-center gap-2.5">
-                <span className="caps text-[11px] text-fg-3">{o.modeLabel}</span>
-                <div className="inline-flex rounded-s border border-line/60 bg-surface p-1">
-                  {MODES.map((m) => (
-                    <button
-                      key={m}
-                      onClick={() => pickMode(m)}
-                      aria-pressed={mode === m}
-                      title={o.modeHint[m]}
-                      className={cn(
-                        "state-layer rounded-[6px] px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors",
-                        mode === m ? "bg-fg text-bg" : "text-fg-3 hover:text-fg",
-                      )}
-                    >
-                      {modeLabels[m]}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2.5">
-                <span className="caps text-[11px] text-fg-3">{o.astModeLabel}</span>
-                <div className="inline-flex rounded-s border border-line/60 bg-surface p-1">
-                  {AST_MODES.map((a) => (
-                    <button
-                      key={a}
-                      onClick={() => setAstMode(a)}
-                      aria-pressed={astMode === a}
-                      title={o.astHint[a]}
-                      className={cn(
-                        "state-layer rounded-[6px] px-3.5 py-1.5 text-[12.5px] font-semibold transition-colors",
-                        astMode === a ? "bg-fg text-bg" : "text-fg-3 hover:text-fg",
-                      )}
-                    >
-                      {a === "lite" ? o.astLite : o.astFull}
-                    </button>
-                  ))}
-                </div>
-              </div>
+      <ActionBar
+        lead={
+          <Segmented<Tab>
+            label={o.title}
+            value={tab}
+            onChange={setTab}
+            className="w-full sm:w-[240px]"
+            options={[
+              { value: "obfuscate", label: o.tabObfuscate },
+              { value: "deobfuscate", label: o.tabDeobfuscate },
+            ]}
+          />
+        }
+        status={
+          busy ? (
+            <Status tone="busy">{o.processing}</Status>
+          ) : stats ? (
+            <Status tone="ok">{stats.map((x) => `${x.label} ${x.value}`).join(" · ")}</Status>
+          ) : !src.trim() ? (
+            <Status>{o.emptyInput}</Status>
+          ) : (
+            <Status>
+              {f(o.linesReady, { n: lines })}
+              {tab === "obfuscate" && ` · ${engine === "lexer" ? `${o.engineLexer} ${modeLabels[mode]}` : `${o.engineAstarr} ${astMode === "lite" ? o.astLite : o.astFull}`}`}
+            </Status>
+          )
+        }
+      >
+        <Button variant="primary" size="lg" loading={busy} disabled={!src.trim()} icon={<Lock width={18} height={18} />} onClick={run}>
+          {busy ? o.processing : tab === "deobfuscate" ? o.runDeob : o.run}
+        </Button>
+      </ActionBar>
+
+      {tab === "obfuscate" && (
+        <Drawer title={t.imgtools.drawer} meta={engine === "lexer" ? modeLabels[mode] : astMode === "lite" ? o.astLite : o.astFull}>
+          <div className="flex flex-col gap-8">
+            <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+              <DrawerGroup title={o.engineLabel}>
+                <Segmented<Engine> label={o.engineLabel} value={engine} onChange={setEngine} options={ENGINES.map((e) => ({ value: e, label: e === "lexer" ? o.engineLexer : o.engineAstarr }))} />
+                <p className="text-[13px] leading-relaxed text-fg-3">{o.engineHint[engine]}</p>
+              </DrawerGroup>
+              {engine === "lexer" ? (
+                <DrawerGroup title={o.modeLabel}>
+                  <Segmented<Mode> label={o.modeLabel} value={mode} onChange={pickMode} options={MODES.map((m) => ({ value: m, label: modeLabels[m] }))} />
+                  <p className="text-[13px] leading-relaxed text-fg-3">{o.modeHint[mode]}</p>
+                </DrawerGroup>
+              ) : (
+                <DrawerGroup title={o.astModeLabel}>
+                  <Segmented<AstMode> label={o.astModeLabel} value={astMode} onChange={setAstMode} options={AST_MODES.map((a) => ({ value: a, label: a === "lite" ? o.astLite : o.astFull }))} />
+                  <p className="text-[13px] leading-relaxed text-fg-3">{o.astHint[astMode]}</p>
+                </DrawerGroup>
+              )}
+            </div>
+
+            {/* Pemilih lapis (hanya engine lexer; AST ARR pakai preset level) — baris bersakelar, bukan ubin */}
+            {engine === "lexer" && (
+              <DrawerGroup title={o.layersLabel}>
+                <ul className="grid gap-x-10 md:grid-cols-2">
+                  {LAYERS.map((L) => {
+                    const on = selected.has(L.id);
+                    const title = layerNames[L.id - 1]?.title ?? `Lapis ${L.id}`;
+                    return (
+                      <li key={L.id} className="border-b border-[var(--hairline)]">
+                        <button
+                          type="button"
+                          onClick={() => toggle(L.id, L.web)}
+                          role="switch"
+                          aria-checked={on}
+                          disabled={!L.web}
+                          className="flex min-h-12 w-full cursor-pointer items-center gap-3 text-left disabled:cursor-not-allowed"
+                        >
+                          <span className="font-mono text-[12px] tabular-nums text-fg-3">{String(L.id).padStart(2, "0")}</span>
+                          <span className={cn("min-w-0 flex-1 truncate text-[14px] font-medium", L.web ? "text-fg" : "text-fg-3")}>{title}</span>
+                          {L.web ? <SwitchTrack on={on} size="sm" /> : <span className="text-[12.5px] text-fg-3">{o.studioBadge}</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="text-[13px] leading-relaxed text-fg-3">{o.studioNote}</p>
+              </DrawerGroup>
             )}
           </div>
-        )}
-      </div>
-
-      {/* Pemilih lapis (hanya untuk obfus engine lexer; AST ARR pakai preset level) */}
-      {tab === "obfuscate" && engine === "lexer" && (
-        <CardBox className="p-5">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="caps text-[11px] text-fg-3">{o.layersLabel}</h2>
-            <span className="text-[12px] text-fg-3">{o.modeHint[mode]}</span>
-          </div>
-          <ul className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-            {LAYERS.map((L) => {
-              const on = selected.has(L.id);
-              const title = layerNames[L.id - 1]?.title ?? `Lapis ${L.id}`;
-              return (
-                <li key={L.id}>
-                  <button
-                    type="button"
-                    onClick={() => toggle(L.id, L.web)}
-                    role="switch"
-                    aria-checked={on}
-                    disabled={!L.web}
-                    className={cn(
-                      "group flex w-full items-start gap-2.5 rounded-s border p-3 text-left transition-colors",
-                      L.web
-                        ? on
-                          ? "border-accent/60 bg-accent/[0.08]"
-                          : "border-line/60 bg-surface hover:bg-raised"
-                        : "cursor-not-allowed border-line/40 bg-surface/50 opacity-60",
-                    )}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5">
-                        <span className="font-mono text-[11px] text-fg-3">{String(L.id).padStart(2, "0")}</span>
-                        <span className="truncate text-[13px] font-semibold">{title}</span>
-                      </span>
-                      <span
-                        className={cn(
-                          "mt-1 inline-block rounded-full px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide",
-                          L.web ? "bg-ok/15 text-ok" : "bg-fg/10 text-fg-3",
-                        )}
-                      >
-                        {L.web ? o.webBadge : o.studioBadge}
-                      </span>
-                    </span>
-                    {/* Toggle iOS (bukan kotak centang) */}
-                    {L.web && <SwitchTrack on={on} size="sm" />}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <p className="mt-4 text-[12px] text-fg-3">{o.studioNote}</p>
-        </CardBox>
-      )}
-
-      {/* Input / Output */}
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <CardBox className="flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between gap-3 border-b border-line/70 px-5 py-3">
-            <h2 className="caps text-[11px] text-fg-3">{o.inputLabel}</h2>
-            <div className="flex items-center gap-1.5">
-              <Button size="sm" variant="subtle" icon={<Sparks width={14} height={14} />} onClick={() => setSrc(SAMPLE)}>
-                {o.sample}
-              </Button>
-              <Button size="sm" variant="subtle" icon={<Trash width={14} height={14} />} onClick={() => setSrc("")}>
-                {o.clear}
-              </Button>
-            </div>
-          </div>
-          <textarea
-            value={src}
-            onChange={(e) => setSrc(e.target.value)}
-            spellCheck={false}
-            placeholder={o.inputPh}
-            className="h-[420px] w-full resize-y bg-transparent px-5 py-4 font-mono text-[13px] leading-relaxed text-fg outline-none placeholder:text-fg-3"
-          />
-        </CardBox>
-
-        <CardBox className="flex flex-col overflow-hidden">
-          <div className="flex items-center justify-between gap-3 border-b border-line/70 px-5 py-3">
-            <h2 className="caps text-[11px] text-fg-3">{o.outputLabel}</h2>
-            <div className="flex items-center gap-1.5">
-              <Button
-                size="sm"
-                variant="subtle"
-                icon={copied ? <Check width={14} height={14} /> : <Copy width={14} height={14} />}
-                onClick={copy}
-                disabled={!out}
-              >
-                {copied ? o.copied : o.copy}
-              </Button>
-              <Button size="sm" variant="subtle" icon={<Download width={14} height={14} />} onClick={download} disabled={!out}>
-                {o.download}
-              </Button>
-            </div>
-          </div>
-          <textarea
-            value={out}
-            readOnly
-            spellCheck={false}
-            placeholder={o.outputPh}
-            className="h-[420px] w-full resize-y bg-transparent px-5 py-4 font-mono text-[13px] leading-relaxed text-fg-2 outline-none placeholder:text-fg-3"
-          />
-        </CardBox>
-      </div>
-
-      {note && <p className="-mt-2 text-[13px] leading-relaxed text-fg-3">{note}</p>}
-
-      {stats && (
-        <dl className={cn("grid gap-px overflow-hidden rounded-l border border-line/60 bg-line/60", stats.length > 1 ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-1")}>
-          {stats.map((s) => (
-            <div key={s.label} className="bg-surface px-5 py-4">
-              <dt className="caps text-[10.5px] text-fg-3">{s.label}</dt>
-              <dd className="mt-1.5 font-mono text-[14px] font-semibold text-fg">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
+        </Drawer>
       )}
     </div>
   );

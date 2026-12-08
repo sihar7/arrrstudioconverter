@@ -116,7 +116,7 @@ export default function SkyPreview({ canvasRef, renderer, adjust, atmosphere = n
   return (
     <div
       ref={wrapRef}
-      className={cn("relative isolate overflow-hidden bg-[#0b0b0d]", full ? "h-full w-full" : "aspect-[16/10] w-full rounded sm:aspect-[16/9]")}
+      className={cn("relative isolate overflow-hidden", hasSource ? "bg-[#0b0b0d]" : "bg-surface", full ? "h-full w-full" : "aspect-[4/3] w-full rounded-[12px] sm:aspect-[16/9] desk:rounded-[8px]")}
     >
       <canvas
         ref={canvasRef}
@@ -135,7 +135,7 @@ export default function SkyPreview({ canvasRef, renderer, adjust, atmosphere = n
 
       {hasSource && (
         <>
-          <div className="absolute right-2 top-2 flex gap-1 rounded-full bg-black/45 p-1 text-white backdrop-blur-md">
+          <div className="absolute right-2 top-2 flex gap-1 rounded-full bg-[#1f1f1f]/80 p-1 text-white">
             <IconButton size="sm" label={s.showScene} active={scene} onClick={() => setScene((v) => !v)} icon={<User width={18} height={18} />} className="text-white/80 hover:text-white" />
             <IconButton size="sm" label={s.showEdges} active={edges} onClick={() => setEdges((v) => !v)} icon={<Cube width={18} height={18} />} className="text-white/80 hover:text-white" />
             <IconButton
@@ -156,7 +156,7 @@ export default function SkyPreview({ canvasRef, renderer, adjust, atmosphere = n
               className="text-white/80 hover:text-white"
             />
           </div>
-          <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/45 px-3 py-1.5 text-[12px] font-medium text-white/85 backdrop-blur-md">
+          <p className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-[#1f1f1f]/80 px-3 py-1.5 text-[12px] font-medium text-white/85 max-sm:hidden">
             {s.dragHint}
           </p>
         </>

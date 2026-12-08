@@ -53,9 +53,10 @@ export default function ServerNotice() {
   return (
     <div
       role={phase === "back" ? "status" : "alert"}
-      className="relative w-full overflow-hidden rounded-[14px] border border-line/60 bg-raised/95 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.5),inset_0_0.5px_0_rgb(255_255_255/0.06)] backdrop-blur-xl light:bg-white/95 light:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.22),0_0_0_0.5px_rgb(0_0_0/0.06)]"
+      data-tone={phase === "back" ? "ok" : "err"}
+      className="toast-paper"
     >
-      <div className="flex items-start gap-3 py-3 pl-3 pr-12">
+      <div className="flex items-start gap-3 py-3 pl-4 pr-12">
         <span
           aria-hidden="true"
           className={cn("relative grid size-10 shrink-0 place-items-center rounded-[10px]", phase === "back" ? "bg-ok/14 text-ok" : "bg-err/14 text-err")}
@@ -85,7 +86,7 @@ export default function ServerNotice() {
         type="button"
         aria-label={t.common.close}
         onClick={() => dispatch(setServerNotice(null))}
-        className="absolute right-1 top-1 grid size-11 cursor-pointer place-items-center rounded-full text-fg-3 transition-colors hover:bg-fg/[0.07] hover:text-fg"
+        className="absolute right-1 top-1 grid size-11 cursor-pointer place-items-center rounded-full text-fg-3 transition-colors hover:bg-raised hover:text-fg"
       >
         <Xmark width={16} height={16} />
       </button>

@@ -1,22 +1,25 @@
 // Kelas tombol — modul netral (bisa dipakai Server & Client Component)
 import { cn } from "@/lib/utils";
 
-export type Variant = "primary" | "tonal" | "ghost" | "subtle" | "danger" | "inverse";
+export type Variant = "primary" | "brand" | "outline" | "tonal" | "ghost" | "subtle" | "danger" | "inverse";
 export type Size = "sm" | "md" | "lg";
 
-// Gaya referensi (agensi AI gelap, biru → silver): kapsul, label IBM Plex Mono, primer = kilau silver + pendar.
-// App desktop (desk:): kontrol app pro — persegi membulat 8px, lebih rapat, teks sans 13px.
-// primary = kilau silver · tonal = isi abu · ghost = abu tipis · subtle = teks · danger = merah tonal · inverse
+// Bahasa "Studio Kertas": kapsul rata tanpa kilau, label sans semibold.
+// primary = tinta (terang) / amber (gelap) · brand = amber · outline = garis 1.5px warna teks · tonal = isi krem
+// ghost = isi tipis · subtle = teks · danger = merah tonal · inverse = kebalikan teks.
+// Tekan = turun 1px (bukan skala) — terasa seperti kertas ditekan. App desktop (desk:) lebih rapat, sudut 8px.
 const base =
-  "state-layer ios-press relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent font-mono font-medium tracking-[-0.02em] disabled:pointer-events-none disabled:opacity-40 cursor-pointer [&_svg]:transition-transform [&_svg:last-child]:duration-300 hover:[&_svg:last-child:not(:first-child)]:translate-x-0.5 desk:rounded-[8px] desk:font-sans desk:font-semibold desk:tracking-[-0.005em]";
+  "state-layer relative inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full border-[1.5px] border-transparent font-sans font-semibold tracking-[-0.01em] transition-[background-color,color,border-color,box-shadow,translate] duration-200 ease-[var(--ease)] active:translate-y-px disabled:pointer-events-none disabled:opacity-40 cursor-pointer [&_svg]:transition-transform [&_svg:last-child]:duration-300 hover:[&_svg:last-child:not(:first-child)]:translate-x-0.5 hover:[&_svg:last-child:not(:first-child)]:-translate-y-0.5 desk:rounded-[8px]";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent bg-[image:var(--sheen)] text-on-accent shadow-[var(--glow)] hover:shadow-[var(--glow-strong)] desk:bg-none desk:shadow-none desk:hover:bg-accent-strong",
-  tonal: "bg-fg/[0.12] text-fg hover:bg-fg/[0.17]",
-  inverse: "bg-fg text-bg hover:bg-accent-strong",
-  ghost: "bg-fg/[0.07] text-fg hover:bg-fg/[0.12]",
+  primary: "bg-accent text-on-accent hover:bg-accent-strong hover:shadow-[var(--glow-strong)]",
+  brand: "bg-brand text-on-brand hover:bg-[color-mix(in_oklab,var(--brand)_88%,var(--fg))]",
+  outline: "border-current bg-transparent text-fg hover:bg-fg hover:text-bg",
+  tonal: "bg-tonal text-on-tonal hover:bg-hover",
+  inverse: "bg-fg text-bg hover:bg-accent-strong hover:text-on-accent",
+  ghost: "bg-fg/[0.06] text-fg hover:bg-fg/[0.11]",
   subtle: "bg-transparent text-fg-2 hover:text-fg",
-  danger: "bg-err/[0.13] text-err hover:bg-err/[0.2]",
+  danger: "bg-err/[0.12] text-err hover:bg-err/[0.2]",
 };
 
 const sizes: Record<Size, string> = {

@@ -53,12 +53,14 @@ export default function WhatsNew() {
 
   return (
     <Dialog open={open} onClose={close} title={u.newsTitle} sub={u.newsSub} footer={<Button onClick={close}>{u.newsOk}</Button>}>
-      <ol className="flex flex-col gap-6">
+      <ol className="flex flex-col gap-6 border-l border-line pl-5">
         {CHANGELOG.map((e) => {
           const x = e.text[lang];
           return (
-            <li key={e.id}>
-              <time dateTime={e.date} className="caps text-[10.5px] text-fg-3">
+            <li key={e.id} className="relative">
+              {/* Garis waktu: titik amber bergaris tinta di rel kiri */}
+              <span aria-hidden="true" className="ink-dot absolute -left-[26px] top-1 size-2.5 rounded-full" />
+              <time dateTime={e.date} className="text-[12px] font-semibold text-fg-3">
                 {dateFmt.format(new Date(`${e.date}T00:00:00Z`))}
               </time>
               <h3 className="mt-1 text-[16px] font-semibold leading-snug text-fg">{x.title}</h3>

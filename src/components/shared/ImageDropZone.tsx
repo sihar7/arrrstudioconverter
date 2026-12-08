@@ -11,12 +11,15 @@ export default function DropZone({
   multiple,
   className,
   label,
+  accept = IMAGE_ACCEPT,
   children,
 }: {
   onFiles: (files: File[]) => void;
   multiple?: boolean;
   className?: string;
   label: string;
+  /** default PNG/JPG/WebP; GIF ke LED memakai image/gif */
+  accept?: string;
   children: ReactNode;
 }) {
   const input = useRef<HTMLInputElement>(null);
@@ -60,7 +63,7 @@ export default function DropZone({
       <input
         ref={input}
         type="file"
-        accept={IMAGE_ACCEPT}
+        accept={accept}
         multiple={multiple}
         hidden
         onChange={(e) => {

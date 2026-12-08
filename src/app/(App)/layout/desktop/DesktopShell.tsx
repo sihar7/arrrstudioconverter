@@ -18,9 +18,9 @@ export default function DesktopShell() {
   const hydrated = useHydrated();
   return (
     <>
-      <div aria-hidden="true" className="desk-shell desk-own-bar side-glass fixed inset-y-0 left-0 z-40 hidden w-[var(--side-w)] border-r border-[var(--hairline)] desk:block" />
+      <div aria-hidden="true" className="desk-shell desk-own-bar side-glass fixed inset-y-0 left-0 z-40 hidden w-[var(--side-w)] border-r border-line desk:block" />
       <div aria-hidden="true" className="app-drag fixed right-0 top-0 z-30 hidden h-[var(--bar-h)] bg-bg left-[var(--side-w)] desk:block" />
-      <div aria-hidden="true" className="fixed bottom-0 right-0 z-30 hidden h-[var(--dock-h)] border-t border-[var(--hairline)] bg-[var(--glass)] left-[var(--side-w)] desk:block" />
+      <div aria-hidden="true" className="transport-ink fixed bottom-0 right-0 z-30 hidden h-[var(--dock-h)] left-[var(--side-w)] desk:block" />
       {hydrated && getDesktop() && <DesktopChrome />}
     </>
   );

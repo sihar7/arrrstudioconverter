@@ -5,7 +5,6 @@ import { cn, copyText, formatBytes, formatDuration } from "@/lib/utils";
 import { robloxAssetConfigureUrl } from "@/Url/Url";
 import { useT } from "@/hooks/useT";
 import { useToast } from "@/hooks/useToast";
-import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import IconButton from "@/components/ui/IconButton";
 import Progress from "@/components/ui/Progress";
@@ -13,6 +12,8 @@ import { inputClass } from "@/components/ui/Field";
 import type { FileItem } from "../_hooks/useFileUpload";
 
 interface Props {
+  /** Nomor urut di tracklist (mulai 1) */
+  index: number;
   item: FileItem;
   playing: boolean;
   canUpload: boolean;
@@ -22,17 +23,24 @@ interface Props {
   onRemove: () => void;
 }
 
-/** Satu file: pratinjau · nama aset (bisa diubah) · status · aksi */
-export default function FileRow({ item, playing, canUpload, onPlay, onRename, onUpload, onRemove }: Props) {
+/**
+ * Satu file: pratinjau · nama aset (bisa diubah) · aksi; di bawahnya baris status selebar nama
+ * (bar progres + persen saat mengirim, ID saat selesai, pesan saat gagal). File yang belum dikirim tidak diberi label.
+ */
+export default function FileRow({ index, item, playing, canUpload, onPlay, onRename, onUpload, onRemove }: Props) {
   const { t, f } = useT();
   const U = t.fileUpload;
   const toast = useToast();
   const running = item.status === "sending" || item.status === "processing";
   const locked = running || item.status === "done";
+  const done = item.status === "done" && item.assetId;
 
   return (
-    <li className="relative border-b border-line/60 last:border-b-0">
+    <li className={cn("border-b border-line/60 transition-colors duration-300 last:border-b-0", done && "bg-ok/[0.05]")}>
       <div className="flex items-center gap-3 px-4 py-3.5 sm:gap-4 sm:px-5 desk:py-2.5">
+        <span aria-hidden="true" className="hidden w-6 shrink-0 font-mono text-[13px] tabular-nums text-fg-3 sm:block">
+          {String(index).padStart(2, "0")}
+        </span>
         {/* Pratinjau: ubin format + tombol putar */}
         <button
           type="button"
@@ -40,8 +48,8 @@ export default function FileRow({ item, playing, canUpload, onPlay, onRename, on
           aria-label={`${playing ? U.pause : U.play} — ${item.file.name}`}
           aria-pressed={playing}
           className={cn(
-            "ios-press relative grid size-12 shrink-0 cursor-pointer place-items-center rounded-s transition-colors duration-200 desk:size-10 desk:rounded-[8px]",
-            playing ? "bg-accent text-on-accent" : "bg-fg/[0.07] text-fg-2 hover:bg-fg/[0.12] hover:text-fg",
+            "relative grid size-12 shrink-0 cursor-pointer place-items-center rounded-full ring-[1.5px] transition-[background-color,color] duration-200 active:translate-y-px desk:size-10",
+            playing ? "bg-brand text-on-brand ring-fg" : "bg-fg/[0.06] text-fg-2 ring-transparent hover:bg-fg/[0.1] hover:text-fg",
           )}
         >
           {playing ? <Pause width={18} height={18} /> : <Play width={18} height={18} />}
@@ -57,97 +65,91 @@ export default function FileRow({ item, playing, canUpload, onPlay, onRename, on
             value={item.name}
             disabled={locked}
             onChange={(e) => onRename(e.target.value)}
-            className={cn(inputClass, "h-10 text-[14.5px] font-semibold desk:h-8 desk:text-[13px]", locked && "disabled:opacity-100 bg-transparent px-0 hover:bg-transparent")}
+            className={cn(
+              inputClass,
+              "h-10 px-3 text-[15px] font-semibold desk:h-8 desk:text-[13px]",
+              locked && "bg-transparent px-0 hover:bg-transparent disabled:opacity-100",
+            )}
           />
-          <p className="mt-1 truncate font-mono text-[11.5px] text-fg-3" title={item.file.name}>
-            {item.file.name} · {formatBytes(item.file.size)} · {formatDuration(item.duration)}
+          <p className="mt-1 truncate text-[12px] text-fg-3" title={item.file.name}>
+            {item.file.name} · {formatBytes(item.file.size)}
+            {item.duration != null && ` · ${formatDuration(item.duration)}`}
           </p>
         </div>
 
-        {/* Status + aksi; layar sempit: aksi tetap di kanan, status turun ke bawah */}
-        <div className="hidden w-[150px] shrink-0 justify-end sm:flex" aria-live="polite">
-          <Status item={item} />
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5">
-          {item.status === "done" && item.assetId ? (
-            <>
-              <button
-                type="button"
-                onClick={async () => (await copyText(item.assetId!)) && toast(t.toast.copied, "ok")}
-                title={U.copyId}
-                className="state-layer inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 font-mono text-[12.5px] text-fg transition-colors hover:text-accent desk:h-8 desk:rounded-[8px]"
-              >
-                {item.assetId}
-                <Copy width={14} height={14} aria-hidden="true" />
-              </button>
-              <a
-                href={robloxAssetConfigureUrl(item.assetId)}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={U.openRoblox}
-                title={U.openRoblox}
-                className="state-layer hidden size-10 items-center justify-center rounded-full text-fg-2 hover:text-fg sm:inline-flex desk:size-8 desk:rounded-[8px]"
-              >
-                <OpenNewWindow width={16} height={16} />
-              </a>
-            </>
+        <div className="flex shrink-0 items-center gap-1">
+          {done ? (
+            <a
+              href={robloxAssetConfigureUrl(item.assetId!)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={U.openRoblox}
+              title={U.openRoblox}
+              className="state-layer inline-flex size-11 items-center justify-center rounded-full text-fg-2 hover:text-fg desk:size-8 desk:rounded-[8px]"
+            >
+              <OpenNewWindow width={17} height={17} />
+            </a>
           ) : (
             <Button
               size="sm"
-              variant={item.status === "error" ? "tonal" : "primary"}
+              variant={item.status === "error" ? "outline" : "ghost"}
               loading={running}
               disabled={!canUpload || !item.name.trim()}
               icon={item.status === "error" ? <Refresh /> : <Upload />}
               onClick={onUpload}
+              className="max-sm:w-11 max-sm:px-0 max-sm:[&>span]:sr-only"
+              aria-label={item.status === "error" ? U.retry : U.uploadOne}
             >
-              {item.status === "error" ? U.retry : U.uploadOne}
+              <span>{item.status === "error" ? U.retry : U.uploadOne}</span>
             </Button>
           )}
-          <IconButton size="sm" label={U.remove} icon={<Xmark width={18} height={18} />} disabled={running} onClick={onRemove} />
+          <IconButton label={U.remove} icon={<Xmark width={18} height={18} />} disabled={running} onClick={onRemove} />
         </div>
       </div>
 
-      <div className="-mt-1.5 px-4 pb-3 empty:hidden sm:hidden" aria-live="polite">
-        {item.status !== "idle" && <Status item={item} />}
-      </div>
-      {item.status === "error" && item.error && (
-        <p role="alert" className="-mt-1 flex items-start gap-1.5 px-4 pb-3.5 text-[13px] text-err sm:px-5 sm:pl-[84px] desk:pl-[72px]">
-          <WarningTriangle width={14} height={14} className="mt-0.5 shrink-0" aria-hidden="true" /> {item.error}
-        </p>
-      )}
-      {running && (
-        <Progress
-          value={item.status === "sending" ? item.progress : null}
-          label={item.status === "sending" ? f(U.sending, { pct: item.progress }) : U.processing}
-          className="absolute inset-x-0 bottom-0 h-0.5 rounded-none"
-        />
+      {/* Baris status — sejajar nama (lewat ubin pratinjau) */}
+      {item.status !== "idle" && (
+        <div className="-mt-1 pb-3.5 pl-[76px] pr-4 sm:pl-[124px] sm:pr-5 desk:pb-2.5 desk:sm:pl-[116px]" aria-live="polite">
+          {running && (
+            <div className="flex items-center gap-3">
+              <Progress
+                value={item.status === "sending" ? item.progress : null}
+                label={item.status === "sending" ? f(U.sending, { pct: item.progress }) : U.processing}
+                className="h-1.5 flex-1 rounded-full"
+              />
+              <span className="shrink-0 text-[12.5px] font-medium tabular-nums text-fg-2">
+                {item.status === "sending" ? f(U.sending, { pct: item.progress }) : U.processing}
+              </span>
+            </div>
+          )}
+          {done && (
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-ok">
+                <Check width={15} height={15} strokeWidth={2.4} aria-hidden="true" /> {U.done}
+              </span>
+              <button
+                type="button"
+                onClick={async () => (await copyText(item.assetId!)) && toast(t.toast.copied, "ok")}
+                title={U.copyId}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full px-2 font-mono text-[13px] text-fg transition-colors hover:bg-fg/[0.06] desk:min-h-7"
+              >
+                {item.assetId}
+                <Copy width={14} height={14} aria-hidden="true" />
+                <span className="sr-only">{U.copyId}</span>
+              </button>
+            </p>
+          )}
+          {item.status === "error" && (
+            <p role="alert" className="flex items-start gap-1.5 text-[13px] leading-snug text-err">
+              <WarningTriangle width={14} height={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>
+                <span className="font-semibold">{U.failed}</span>
+                {item.error ? ` — ${item.error}` : ""}
+              </span>
+            </p>
+          )}
+        </div>
       )}
     </li>
   );
-}
-
-function Status({ item }: { item: FileItem }) {
-  const { t, f } = useT();
-  const U = t.fileUpload;
-  switch (item.status) {
-    case "sending":
-      return <Badge tone="accent">{f(U.sending, { pct: item.progress })}</Badge>;
-    case "processing":
-      return <Badge tone="warn">{U.processing}</Badge>;
-    case "done":
-      return (
-        <Badge tone="ok" dot={false}>
-          <Check width={13} height={13} strokeWidth={2.4} aria-hidden="true" /> {U.done}
-        </Badge>
-      );
-    case "error":
-      return <Badge tone="err">{U.failed}</Badge>;
-    default:
-      return (
-        <Badge tone="neutral" dot={false}>
-          {U.ready}
-        </Badge>
-      );
-  }
 }

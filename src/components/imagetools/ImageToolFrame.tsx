@@ -2,18 +2,16 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { CloudUpload, MediaImagePlus, Trash, WarningTriangle } from "iconoir-react";
-import { cn, formatBytes } from "@/lib/utils";
+import { Trash, WarningTriangle } from "iconoir-react";
+import { formatBytes } from "@/lib/utils";
 import { useT } from "@/hooks/useT";
 import { useToast } from "@/hooks/useToast";
-import PageHeader from "@/components/shared/PageHeader";
-import CardBox, { CardHeader } from "@/components/shared/CardBox";
-import DropZone from "@/components/shared/ImageDropZone";
 import Button from "@/components/ui/Button";
 import Progress from "@/components/ui/Progress";
 import { formatMb, type ModelDef } from "@/lib/ai/runtime";
 import type { useAiModel } from "@/hooks/useAiModel";
 import CompareView from "./CompareView";
+import { ActionBar, Drawer, ReplaceButton, Stage, ToolTop, UploadHero } from "./Studio";
 
 export interface ImageSource {
   file: File;
@@ -117,13 +115,12 @@ export function ModelLine({ model, state }: { model: ModelDef; state: ReturnType
 }
 
 /** Catatan batas plan + ajakan upgrade (tersembunyi di plan tertinggi) */
-export function PlanCap({ plan, planName, max, scaledFrom, top }: { plan: string; planName: string; max: number; scaledFrom?: string | null; top: boolean }) {
+export function PlanCap({ plan, planName, max, top }: { plan: string; planName: string; max: number; top: boolean }) {
   const { t, f } = useT();
   const s = t.imgtools;
   return (
-    <div className="flex flex-col gap-1 text-[12.5px] leading-relaxed text-fg-3" data-plan={plan}>
+    <div className="flex flex-col gap-1 text-[13px] leading-relaxed text-fg-3" data-plan={plan}>
       <p>{f(s.capNote, { plan: planName, max })}</p>
-      {scaledFrom && <p className="text-warn">{f(s.capScaled, { from: scaledFrom, plan: planName })}</p>}
       {!top && (
         <Link href="/pricing" className="link-line w-fit font-semibold text-fg-2 hover:text-fg">
           {s.upgrade}
@@ -134,8 +131,9 @@ export function PlanCap({ plan, planName, max, scaledFrom, top }: { plan: string
 }
 
 /**
- * Kerangka halaman alat gambar: kepala · preview (drop zone / banding) · panel pengaturan.
- * Isi panel & aksi diserahkan ke tiap alat.
+ * Kerangka halaman alat gambar.
+ * Kosong  → UploadHero (panel amber ala hero landing, seluruhnya menerima tarik-lepas).
+ * Bekerja → kepala ringkas · pratinjau besar · laci "Atur sendiri" · bar aksi menempel (kontrol utama + status + tombol).
  */
 export default function ImageToolFrame({
   title,
@@ -146,9 +144,16 @@ export default function ImageToolFrame({
   resultUrl,
   busy,
   progress,
-  panel,
+  lead,
+  status,
+  actions,
+  drawer,
+  drawerMeta,
   compareMode,
+  steps,
 }: {
+  /** tiga langkah "cara kerja" di bawah hero unggah */
+  steps?: readonly string[];
   title: string;
   sub: string;
   source: ImageSource | null;
@@ -157,60 +162,71 @@ export default function ImageToolFrame({
   resultUrl?: string | null;
   busy: boolean;
   progress?: number | null;
-  panel: ReactNode;
+  /** kontrol utama di kiri bar aksi (mis. pilihan latar / skala) */
+  lead?: ReactNode;
+  /** satu kalimat status (alasan nonaktif / proses / hasil) */
+  status?: ReactNode;
+  /** tombol di kanan bar aksi */
+  actions: ReactNode;
+  /** isi laci "Atur sendiri" */
+  drawer?: ReactNode;
+  drawerMeta?: ReactNode;
   /** Tampilan awal hasil: "after" = hasil utuh (hapus background), "compare" = slider (upscale) */
   compareMode?: "after" | "compare";
 }) {
   const { t } = useT();
   const s = t.imgtools;
 
+  if (!source) {
+    return (
+      <UploadHero
+        eyebrow={s.eyebrow}
+        title={title}
+        sub={sub}
+        cta={s.choose}
+        hint={s.formats}
+        onFiles={(files) => onFile(files[0])}
+        busy={busy}
+        ill="smart"
+        steps={steps}
+      />
+    );
+  }
+
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={s.eyebrow} title={title} sub={sub} />
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]">
-        <CardBox>
-          <CardHeader title={source ? source.file.name : s.choose} aside={<span className="text-[12.5px] text-fg-3">{s.privacy}</span>} />
-          <div className="p-3 sm:p-4">
-            {!source ? (
-              <DropZone
-                label={s.choose}
-                onFiles={(files) => onFile(files[0])}
-                className="flex min-h-[360px] flex-col items-center justify-center rounded border border-dashed border-line-2 px-6 py-12 text-center hover:border-fg-3 hover:bg-fg/[0.03] sm:min-h-[460px]"
-              >
-                <span className="grid size-14 place-items-center rounded-full bg-fg/[0.07] text-fg">
-                  <CloudUpload width={26} height={26} />
-                </span>
-                <p className="mt-5 font-display text-[19px] font-bold tracking-[-0.02em]">{s.dropTitle}</p>
-                <p className="mt-1.5 text-[14px] text-fg-2">{s.dropSub}</p>
-                <span className="mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-[15px] font-semibold text-on-accent">
-                  <MediaImagePlus width={18} height={18} /> {s.choose}
-                </span>
-              </DropZone>
-            ) : (
-              <div className="flex flex-col gap-3">
-                <CompareView before={source.url} after={resultUrl} ratio={source.w / source.h} busy={busy} defaultMode={compareMode} />
-                {progress != null && <Progress value={progress * 100} label={s.processing} />}
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-[12.5px] tabular-nums text-fg-3">
-                    {source.w}×{source.h} · {formatBytes(source.file.size)}
-                  </p>
-                  <div className="flex gap-2">
-                    <DropZone label={s.replace} onFiles={(files) => onFile(files[0])} className={cn("rounded-full", busy && "pointer-events-none opacity-50")}>
-                      <span className="inline-flex h-9 items-center gap-2 rounded-full bg-fg/[0.07] px-4 text-[13.5px] font-semibold hover:bg-fg/[0.12]">
-                        <MediaImagePlus width={16} height={16} /> {s.replace}
-                      </span>
-                    </DropZone>
-                    <Button size="sm" variant="subtle" icon={<Trash width={16} height={16} />} disabled={busy} onClick={onClear}>
-                      {s.remove}
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            )}
+    <div className="flex flex-col">
+      <ToolTop
+        title={title}
+        meta={
+          <span className="block truncate" title={source.file.name}>
+            {source.file.name} · {source.w}×{source.h} · {formatBytes(source.file.size)}
+          </span>
+        }
+        actions={
+          <>
+            <ReplaceButton label={s.replace} onFiles={(files) => onFile(files[0])} disabled={busy} />
+            <Button variant="subtle" icon={<Trash width={18} height={18} />} disabled={busy} onClick={onClear}>
+              {s.remove}
+            </Button>
+          </>
+        }
+      />
+      <Stage>
+        <CompareView before={source.url} after={resultUrl} ratio={source.w / source.h} busy={busy} defaultMode={compareMode} />
+        {progress != null && (
+          <div className="mx-auto mt-4 max-w-md">
+            <Progress value={progress * 100} label={s.processing} />
           </div>
-        </CardBox>
-        <div className="flex min-w-0 flex-col gap-6">{panel}</div>
-      </div>
+        )}
+      </Stage>
+      <ActionBar lead={lead} status={status}>
+        {actions}
+      </ActionBar>
+      {drawer && (
+        <Drawer title={s.drawer} meta={drawerMeta}>
+          {drawer}
+        </Drawer>
+      )}
     </div>
   );
 }

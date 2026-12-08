@@ -54,12 +54,12 @@ export default function QueueNotice({ paused }: { paused: boolean }) {
   return (
     <div
       key={notice.stamp}
-      className="group/qn relative w-full overflow-hidden rounded-[14px] border border-line/60 bg-raised/95 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.5),inset_0_0.5px_0_rgb(255_255_255/0.06)] backdrop-blur-xl light:bg-white/95 light:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.22),0_0_0_0.5px_rgb(0_0_0/0.06)]"
+      className="toast-paper group/qn"
     >
       <Link
         href="/converter"
         onClick={close}
-        className="state-layer flex min-h-[72px] items-center gap-3 py-3 pl-3 pr-12 transition-transform duration-150 active:scale-[0.985]"
+        className="state-layer flex min-h-[72px] items-center gap-3 py-3 pl-4 pr-12 transition-transform duration-150 active:translate-y-px"
       >
         <span className="relative size-12 shrink-0 overflow-hidden rounded-[10px] bg-fg/[0.07]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -72,7 +72,7 @@ export default function QueueNotice({ paused }: { paused: boolean }) {
           />
           <span
             aria-hidden="true"
-            className="pick-pop absolute -bottom-px -right-px grid size-[18px] place-items-center rounded-tl-[8px] bg-[var(--ios-green)] text-white"
+            className="pick-pop ink-dot absolute bottom-0.5 right-0.5 grid size-[18px] place-items-center rounded-full"
           >
             <Check width={12} height={12} strokeWidth={2.6} />
           </span>
@@ -80,7 +80,7 @@ export default function QueueNotice({ paused }: { paused: boolean }) {
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5 text-[12px] font-semibold text-fg-2">
             {notice.dup ? y.queueAlready : y.queueAdded}
-            {more > 0 && <span className="rounded-full bg-fg/[0.08] px-1.5 py-px text-[11px] tabular-nums text-fg-2">{f(y.queueMore, { n: more })}</span>}
+            {more > 0 && <span className="rounded-full border border-line px-1.5 py-px text-[11px] tabular-nums text-fg-2">{f(y.queueMore, { n: more })}</span>}
           </span>
           <span className="mt-0.5 block truncate text-[14px] font-semibold leading-snug" title={item.title}>
             {item.title}
@@ -100,14 +100,14 @@ export default function QueueNotice({ paused }: { paused: boolean }) {
         type="button"
         aria-label={t.common.close}
         onClick={close}
-        className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-fg-3 transition-colors hover:bg-fg/[0.07] hover:text-fg"
+        className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-fg-3 transition-colors hover:bg-raised hover:text-fg"
       >
         <Xmark width={16} height={16} />
       </button>
       {/* Sisa waktu tampil — berhenti saat dijeda */}
       <span
         aria-hidden="true"
-        className={cn("qn-timer absolute inset-x-0 bottom-0 h-0.5 origin-left bg-fg/25", paused && "[animation-play-state:paused]")}
+        className={cn("qn-timer absolute inset-x-0 bottom-0 h-[3px] origin-left bg-brand", paused && "[animation-play-state:paused]")}
         style={{ animationDuration: `${SHOW_MS}ms` }}
       />
     </div>

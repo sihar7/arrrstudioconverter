@@ -124,7 +124,7 @@ export default function CheckoutDialog({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={qrSrc} alt={c.scan} width={176} height={176} className="size-44" />
                 </div>
-                <a href={qrSrc} download={`qris-${order.id}.svg`} className="caps inline-flex min-h-11 items-center gap-2 text-[10.5px] text-fg-3 transition-colors hover:text-fg">
+                <a href={qrSrc} download={`qris-${order.id}.svg`} className="inline-flex min-h-11 items-center gap-2 text-[13px] font-medium text-fg-2 transition-colors hover:text-fg">
                   <Download width={14} height={14} aria-hidden="true" />
                   {c.saveQr}
                 </a>
@@ -132,37 +132,43 @@ export default function CheckoutDialog({
 
               <div className="flex min-w-0 flex-col gap-5">
                 <div>
-                  <p className="caps text-[10.5px] text-fg-3">{c.amount}</p>
+                  <p className="text-[13px] text-fg-3">{c.amount}</p>
                   <div className="mt-1.5 flex items-center gap-2">
-                    <p className="font-display text-[32px] font-bold leading-none tabular-nums tracking-[-0.03em]">{rupiah(order.amount)}</p>
+                    <p className="font-display text-[34px] font-medium leading-none tabular-nums tracking-[-0.04em]">{rupiah(order.amount)}</p>
                     <IconButton label={t.common.copy} size="sm" icon={<Copy width={16} height={16} />} onClick={copyAmount} />
                   </div>
                   <p className="mt-2 text-[13px] leading-relaxed text-fg-2">{c.exact}</p>
                 </div>
                 {order.qris && (
                   <div>
-                    <p className="caps text-[10.5px] text-fg-3">{c.merchant}</p>
+                    <p className="text-[13px] text-fg-3">{c.merchant}</p>
                     <p className="mt-1 truncate text-[15px] font-semibold">{order.qris.merchant || "—"}</p>
                   </div>
                 )}
-                <p className="inline-flex items-center gap-2 self-start rounded-xs bg-raised px-2.5 py-1.5 text-[13px] tabular-nums text-fg-2">
+                <p className="inline-flex items-center gap-2 self-start text-[14px] font-semibold tabular-nums text-fg">
                   <Timer width={15} height={15} aria-hidden="true" />
                   {f(c.expiresIn, { time: clock(left) })}
                 </p>
               </div>
 
-              <div className="sm:col-span-2">
-                <ProofUpload order={order} onChange={onChange} />
-              </div>
-
-              <ol className="flex flex-col gap-2.5 border-t border-line/60 pt-5 sm:col-span-2">
+              <ol className="flex flex-col gap-3 border-t border-line/60 pt-5 sm:col-span-2">
                 {c.steps.map((s, i) => (
-                  <li key={s} className="flex gap-3 text-[14px] text-fg-2">
-                    <span className="font-mono text-[12px] leading-5 text-fg-3">{String(i + 1).padStart(2, "0")}</span>
-                    {s}
+                  <li key={s} className="flex items-start gap-3 text-[14px] leading-snug text-fg-2">
+                    <span
+                      aria-hidden="true"
+                      className="grid size-6 shrink-0 place-items-center rounded-full bg-brand text-[12px] font-bold tabular-nums text-on-brand ring-[1.5px] ring-fg"
+                    >
+                      {i + 1}
+                    </span>
+                    <span className="pt-0.5">{s}</span>
                   </li>
                 ))}
               </ol>
+
+              {/* Langkah 3 = unggah bukti → tepat di bawah daftar langkah */}
+              <div className="sm:col-span-2">
+                <ProofUpload order={order} onChange={onChange} />
+              </div>
             </div>
           )}
 
@@ -177,7 +183,7 @@ export default function CheckoutDialog({
               sub={c.confirmingSub}
               extra={
                 <>
-                  <p className="mt-4 font-display text-[22px] font-bold tabular-nums">{rupiah(order.amount)}</p>
+                  <p className="mt-4 font-display text-[24px] font-medium tabular-nums tracking-[-0.03em]">{rupiah(order.amount)}</p>
                   <div className="mt-6 w-full text-left">
                     <ProofUpload order={order} onChange={onChange} />
                   </div>
@@ -240,24 +246,24 @@ function ProofUpload({ order, onChange }: { order: OrderDetail; onChange: (o: Or
 
   const sent = Boolean(order.proofAt);
   return (
-    <div className="flex items-center gap-3 rounded-s border border-line/60 bg-bg/40 p-3">
+    <div className="flex flex-wrap items-center gap-3 rounded-[10px] bg-paper p-3">
       {preview ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={preview} alt="" className="size-12 shrink-0 rounded-xs object-cover" />
       ) : (
-        <span aria-hidden="true" className={cn("flex size-12 shrink-0 items-center justify-center rounded-xs bg-raised", sent ? "text-ok" : "text-fg-3")}>
+        <span aria-hidden="true" className={cn("flex size-12 shrink-0 items-center justify-center rounded-[8px] bg-surface", sent ? "text-ok" : "text-fg-3")}>
           {sent ? <Check width={20} height={20} strokeWidth={2} /> : <MediaImage width={20} height={20} />}
         </span>
       )}
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-[13.5px] font-semibold">
           {c.proofTitle}
-          {sent && <span className="caps text-[9.5px] text-ok">{c.proofSent}</span>}
+          {sent && <span className="text-[12px] font-semibold text-ok">{c.proofSent}</span>}
         </p>
         <p className="text-[12px] leading-snug text-fg-3">{c.proofHint}</p>
       </div>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={(e) => void pick(e.target.files?.[0])} />
-      <Button size="sm" variant={sent ? "ghost" : "tonal"} loading={busy} onClick={() => input.current?.click()} icon={<Upload aria-hidden="true" />} className="shrink-0">
+      <Button size="sm" variant={sent ? "ghost" : "outline"} loading={busy} onClick={() => input.current?.click()} icon={<Upload aria-hidden="true" />} className="shrink-0">
         {busy ? c.proofUploading : sent ? c.proofReplace : c.proofPick}
       </Button>
     </div>
@@ -267,8 +273,8 @@ function ProofUpload({ order, onChange }: { order: OrderDetail; onChange: (o: Or
 function StateBlock({ icon, title, sub, extra }: { icon: React.ReactNode; title: string; sub: string; extra?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center py-6 text-center">
-      <div className="forged-tile flex size-14 items-center justify-center rounded-l text-fg">{icon}</div>
-      <p className="mt-5 font-display text-[19px] font-bold tracking-[-0.02em]">{title}</p>
+      <div className="grid size-14 place-items-center rounded-full bg-brand text-on-brand ring-[1.5px] ring-fg">{icon}</div>
+      <p className="mt-5 font-display text-[21px] font-medium tracking-[-0.03em]">{title}</p>
       <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-fg-2">{sub}</p>
       {extra}
     </div>

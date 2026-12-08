@@ -163,8 +163,8 @@ export default function Header({ overlay = false }: { overlay?: boolean }) {
 }
 
 /**
- * Tab bar bawah (< xl) ala iOS 26: kapsul kaca melayang, gelembung aktif meluncur dengan pegas,
- * ikon garis → fill saat aktif + "bounce". Tetap 4 menu inti (menu admin cukup di navbar/menu HP).
+ * Tab bar bawah (perangkat sentuh): kapsul tinta melayang, tab aktif = pill amber yang meluncur dengan pegas,
+ * ikon garis → fill saat aktif. Tetap 4 menu inti (menu admin cukup di navbar/menu HP).
  */
 function TabBar({ activeHref }: { activeHref?: string }) {
   const { t } = useT();
@@ -174,8 +174,8 @@ function TabBar({ activeHref }: { activeHref?: string }) {
       aria-label="Mobile"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-50 px-3 pb-[max(8px,env(safe-area-inset-bottom))] tabless:hidden desk:hidden"
     >
-      <ul className="tabbar-glass pointer-events-auto relative mx-auto grid h-[60px] max-w-[440px] grid-cols-4 rounded-full p-1">
-        {/* Aktif = garis bawah yang meluncur antar tab dengan pegas (konvensi garis bawah situs) */}
+      <ul className="tabbar-ink pointer-events-auto relative mx-auto grid h-[60px] max-w-[440px] grid-cols-4 rounded-full p-1">
+        {/* Aktif = pill amber yang meluncur antar tab dengan pegas */}
         <span
           aria-hidden="true"
           className="tab-line"
@@ -189,11 +189,11 @@ function TabBar({ activeHref }: { activeHref?: string }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "tab-link flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[10.5px] font-medium tracking-[-0.01em] transition-colors duration-200",
-                  active ? "text-fg" : "text-fg-3 hover:text-fg-2",
+                  "tab-link flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] tracking-[-0.01em] transition-colors duration-200 focus-visible:outline-brand",
+                  active ? "font-semibold text-on-brand" : "font-medium text-ink-fg-2 hover:text-ink-fg",
                 )}
               >
-                <Icon size={24} filled={active} />
+                <Icon size={22} filled={active} />
                 {t.nav[key]}
               </Link>
             </li>

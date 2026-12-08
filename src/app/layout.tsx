@@ -4,10 +4,16 @@ import Url from "@/Url/Url";
 import localFont from "next/font/local";
 import "@/css/globals.css";
 
-// Font dibundel sendiri (WOFF2 subset latin, ±105 KB total, tanpa request ke Google) — sama dengan app mobile:
-// Sora = judul display · Inter Tight = isi · IBM Plex Mono = label/tombol (gaya referensi). Dipakai lewat token di globals.css.
-const sora = localFont({ src: "./fonts/Sora.woff2", variable: "--font-sora", weight: "100 800", display: "swap" });
-const interTight = localFont({ src: "./fonts/InterTight.woff2", variable: "--font-inter-tight", weight: "100 900", display: "swap" });
+// Font dibundel sendiri (WOFF2 subset latin, tanpa request ke Google). Bahasa desain "Studio Kertas" (2026-12-09):
+// Hanken Grotesk = judul & isi · Fraunces italic = kata aksen di dalam pill · IBM Plex Mono = ID/angka teknis saja.
+const hanken = localFont({ src: "./fonts/HankenGrotesk.woff2", variable: "--font-hanken", weight: "100 900", display: "swap" });
+const fraunces = localFont({
+  src: "./fonts/FrauncesItalic.woff2",
+  variable: "--font-fraunces",
+  weight: "100 900",
+  style: "italic",
+  display: "swap",
+});
 const plexMono = localFont({
   src: [
     { path: "./fonts/IBMPlexMono-400.woff2", weight: "400" },
@@ -45,8 +51,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0c0c0e" },
-    { media: "(prefers-color-scheme: light)", color: "#f2f3f5" },
+    { media: "(prefers-color-scheme: dark)", color: "#141311" },
+    { media: "(prefers-color-scheme: light)", color: "#f9c265" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -58,7 +64,7 @@ const themeScript = `try{var h=document.documentElement,t=localStorage.getItem('
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="id" data-theme="dark" className={`${sora.variable} ${interTight.variable} ${plexMono.variable}`} suppressHydrationWarning>
+    <html lang="id" data-theme="dark" className={`${hanken.variable} ${fraunces.variable} ${plexMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

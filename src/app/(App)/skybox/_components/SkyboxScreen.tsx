@@ -1,17 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Download, MediaImagePlus, Trash, WarningTriangle } from "iconoir-react";
+import { ArrowRight, Download, MediaImagePlus, Trash, Undo, Upload, WarningTriangle } from "iconoir-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/hooks/useT";
 import { useToast } from "@/hooks/useToast";
-import PageHeader from "@/components/shared/PageHeader";
-import CardBox, { CardHeader } from "@/components/shared/CardBox";
-import EmptyState from "@/components/shared/EmptyState";
 import Button from "@/components/ui/Button";
-import Badge from "@/components/ui/Badge";
+import { buttonClass } from "@/components/ui/buttonStyles";
 import Segmented from "@/components/ui/Segmented";
-import { SfCube } from "@/components/icons/SfIcons";
+import DropZone from "@/components/shared/ImageDropZone";
+import { ActionBar, Drawer, DrawerGroup, HeroLink, ReplaceButton, Stage, Status, ToolTop, UploadHero } from "@/components/imagetools/Studio";
 import { useSkyRenderer } from "../_hooks/useSkyRenderer";
 import { useMeQuery } from "@/store/api/baseApi";
 import { usePlans } from "@/hooks/usePlans";
@@ -20,16 +18,16 @@ import { FACE_PROP, FACES, guessFace, type FaceId } from "../_lib/skyMath";
 import { makeZip, saveBlob } from "../_lib/zip";
 import { analyzeAtmosphere, atmosphereRbxmx, atmosphereScript, type SkyAtmosphere } from "../_lib/atmosphere";
 import SkyPreview from "./SkyPreview";
-import DropZone from "@/components/shared/ImageDropZone";
 import FaceCross from "./FaceCross";
-import AdjustPanel from "./AdjustPanel";
-import MergePanel from "./MergePanel";
+import { ColorControls, DirectionControls, FaceSizeControl } from "./AdjustPanel";
 import InstallCard from "./InstallCard";
 import AtmospherePanel from "./AtmospherePanel";
-import InputCard, { type SourceInfo } from "./InputCard";
+import { ProjectionOptions, SourceLine, type SourceInfo } from "./InputCard";
 import PreviewEmpty from "./PreviewEmpty";
 import PromptPanel from "./PromptPanel";
 
+// 4096 per sisi (panorama 16384) hanya untuk plan dengan skyboxMaxFace ≥ 4096 (admin)
+const MERGE_SIZES = [512, 1024, 2048, 4096] as const;
 type Mode = "convert" | "merge" | "prompt";
 type FaceFile = { blob: Blob; url: string };
 interface Result {
@@ -68,6 +66,7 @@ export default function SkyboxScreen() {
   const [slots, setSlots] = useState<Partial<Record<FaceId, MergeSlot>>>({});
   const [merged, setMerged] = useState<FaceFile | null>(null);
   const [mergeReady, setMergeReady] = useState(false);
+  const [mergeSize, setMergeSize] = useState(1024);
 
   const convertBmp = useRef<ImageBitmap | null>(null);
   const mergeBmp = useRef<ImageBitmap | null>(null);
@@ -330,206 +329,276 @@ export default function SkyboxScreen() {
 
   // ---------- Tampilan ----------
   const errorText = error === "webgl" ? s.noWebgl : error === "lost" ? s.contextLost : null;
+  const filled = Object.keys(slots).length;
+  const dirty = JSON.stringify(adjust) !== JSON.stringify(DEFAULT_ADJUST);
+  const working = busy || stale;
+  const empty = mode === "convert" && !source;
 
   const overlay = errorText ? (
     <div className="absolute inset-0 grid place-items-center p-6 text-center">
-      <p className="flex max-w-sm items-start gap-2 text-[14px] leading-relaxed text-white/80">
+      <p className="flex max-w-sm items-start gap-2 text-[14px] leading-relaxed text-fg-2">
         <WarningTriangle width={18} height={18} className="mt-0.5 shrink-0 text-warn" /> {errorText}
       </p>
     </div>
-  ) : mode === "convert" && !source ? (
-    <DropZone label={s.choose} onFiles={(files) => void loadConvert(files[0])} className="absolute inset-0 grid place-items-center text-center text-white">
-      <PreviewEmpty title={s.emptyTitle} sub={s.emptySub} />
-    </DropZone>
   ) : mode === "merge" && !mergeReady ? (
-    <div className="absolute inset-0 grid place-items-center text-center text-white">
-      <PreviewEmpty title={s.emptyTitle} sub={s.mergeSlotsSub} />
-    </div>
+    <DropZone multiple label={s.mergeSlots} onFiles={(files) => void addMergeFiles(files)} className="absolute inset-0 grid place-items-center text-center">
+      <PreviewEmpty title={s.mergeEmpty} sub={s.mergeSlotsSub} />
+    </DropZone>
   ) : null;
 
+  const removeBtn = (
+    <Button variant="subtle" icon={<Trash width={18} height={18} />} onClick={clearConvert}>
+      {s.remove}
+    </Button>
+  );
+
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        eyebrow={s.eyebrow}
-        title={s.title}
-        sub={s.sub}
-        actions={
-          <Segmented
-            label={s.modeLabel}
-            value={mode}
-            onChange={switchMode}
-            className="w-full sm:min-w-[440px]"
-            options={[
-              { value: "convert", label: s.modeConvert },
-              { value: "merge", label: s.modeMerge },
-              { value: "prompt", label: s.modePrompt },
-            ]}
+    <div className="flex flex-col">
+      {mode === "prompt" && <PromptPanel onBack={() => switchMode("convert")} />}
+
+      {/* Layar kosong = hero unggah. Jalur lain (gabung / prompt AI) di kakinya — bukan tab yang selalu tampil */}
+      {empty && (
+        <>
+          <UploadHero
+            eyebrow={s.eyebrow}
+            title={s.title}
+            sub={s.sub}
+            cta={s.choose}
+            hint={s.dropHint}
+            steps={s.how}
+            onFiles={(files) => void loadConvert(files[0])}
+            extra={
+              <>
+                <HeroLink onClick={() => switchMode("merge")}>{s.goMerge}</HeroLink>
+                <HeroLink onClick={() => switchMode("prompt")}>{s.goPrompt}</HeroLink>
+              </>
+            }
           />
-        }
-      />
+          {errorText && (
+            <p className="mt-4 flex items-start gap-2 text-[14px] leading-relaxed text-warn">
+              <WarningTriangle width={18} height={18} className="mt-0.5 shrink-0" /> {errorText}
+            </p>
+          )}
+        </>
+      )}
 
-      {mode === "prompt" && <PromptPanel onOpenConvert={() => switchMode("convert")} />}
+      {/* Ruang kerja tetap ter-mount (hanya disembunyikan) — canvas memegang konteks WebGL */}
+      <div className={cn("flex flex-col", (mode === "prompt" || empty) && "hidden")}>
+        {mode === "convert" ? (
+          <ToolTop
+            title={s.title}
+            actions={
+              <>
+                <ReplaceButton label={s.replace} onFiles={(files) => void loadConvert(files[0])} />
+                {removeBtn}
+              </>
+            }
+          />
+        ) : (
+          <ToolTop back={{ label: s.backConvert, onClick: () => switchMode("convert") }} title={s.mergeTitle} />
+        )}
 
-      {/* Tetap ter-mount di tab Prompt (hanya disembunyikan) — canvas memegang konteks WebGL */}
-      <div className={cn("grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)]", mode === "prompt" && "hidden")}>
-        <div className="flex min-w-0 flex-col gap-6">
-          <CardBox>
-            <CardHeader
-              title={s.preview}
-              aside={<span className="text-[12.5px] text-fg-3">{s.privacy}</span>}
-            />
-            <div className="p-3 sm:p-4">
-              <SkyPreview
-                canvasRef={canvasRef}
-                renderer={renderer}
-                adjust={mode === "convert" ? adjust : DEFAULT_ADJUST}
-                atmosphere={mode === "convert" ? atmosphere : null}
-                version={version}
-                hasSource={hasSource && !errorText}
-                overlay={overlay}
-              />
+        <Stage>
+          <SkyPreview
+            canvasRef={canvasRef}
+            renderer={renderer}
+            adjust={mode === "convert" ? adjust : DEFAULT_ADJUST}
+            atmosphere={mode === "convert" ? atmosphere : null}
+            version={version}
+            hasSource={hasSource && !errorText}
+            overlay={overlay}
+          />
+          {mode === "convert" && source && (
+            <div className="flex flex-col gap-6 px-1 pb-1 pt-5 sm:px-2 desk:gap-4 desk:pt-3">
+              <DirectionControls adjust={adjust} onAdjust={setAdjust} disabled={Boolean(errorText)} />
+              <div className="border-t border-[var(--hairline)] pt-5 desk:pt-3">
+                <SourceLine source={source} flat={flat} faceSize={size} />
+              </div>
             </div>
-          </CardBox>
+          )}
+        </Stage>
 
-          {mode === "convert" ? (
-            <CardBox>
-              <CardHeader
-                title={s.result}
-                aside={
-                  result && (
-                    <div className="flex items-center gap-2">
-                      {(busy || stale) && <Badge tone="neutral">{s.converting}</Badge>}
-                      <Button size="sm" variant="primary" icon={<Download width={16} height={16} />} onClick={() => void downloadZip()}>
-                        {s.zip}
-                      </Button>
-                    </div>
-                  )
-                }
-              />
-              {result ? (
-                <div className={cn("p-3 transition-opacity sm:p-4", stale && "opacity-60")}>
+        {mode === "convert" && (
+          <>
+            <ActionBar
+              status={
+                errorText ? (
+                  <Status tone="warn">{errorText}</Status>
+                ) : working ? (
+                  <Status tone="busy">{s.converting}</Status>
+                ) : result ? (
+                  <Status tone="ok">{s.autoDone}</Status>
+                ) : null
+              }
+            >
+              <a href="#sky-install" className={buttonClass("outline", "md")}>
+                <Upload width={18} height={18} /> {s.sendRoblox}
+              </a>
+              <Button variant="primary" size="lg" icon={<Download width={18} height={18} />} loading={working} disabled={!result} onClick={() => void downloadZip()}>
+                {s.zip}
+              </Button>
+            </ActionBar>
+
+            <Drawer title={t.imgtools.drawer} meta={dirty ? s.adjusted : undefined}>
+              <div className="grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+                <DrawerGroup title={s.color}>
+                  <ColorControls adjust={adjust} onAdjust={setAdjust} disabled={!source || Boolean(errorText)} />
+                  <Button size="sm" variant="subtle" className="w-fit px-0" icon={<Undo width={16} height={16} />} disabled={!dirty} onClick={() => setAdjust(DEFAULT_ADJUST)}>
+                    {s.resetAll}
+                  </Button>
+                </DrawerGroup>
+                <DrawerGroup title={s.projection}>
+                  <ProjectionOptions flat={flat} onFlat={changeFlat} seam={seam} onSeam={changeSeam} />
+                </DrawerGroup>
+                <DrawerGroup title={s.faceSize}>
+                  <FaceSizeControl size={size} onSize={setSize} maxFace={maxFace} />
+                </DrawerGroup>
+                {result && atmoAuto && atmoEdit && (
+                  <DrawerGroup title={s.atmosphere} className="border-t border-[var(--hairline)] pt-6 md:col-span-2 lg:col-span-3">
+                    <AtmospherePanel value={atmoEdit} auto={atmoAuto} on={atmoOn} onToggle={setAtmoOn} onChange={setAtmoEdit} />
+                  </DrawerGroup>
+                )}
+              </div>
+            </Drawer>
+
+            {/* Hasil 6 sisi + kirim ke Roblox — bagian halaman, dipisah jarak (bukan kartu bertumpuk) */}
+            <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-14 desk:mt-8 desk:gap-8">
+              <section className="min-w-0">
+                <h2 className="font-display text-[24px] font-medium tracking-[-0.03em] desk:text-[17px]">{s.result}</h2>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-fg-2 desk:text-[13px]">{s.resultSub}</p>
+                <div className={cn("mt-5 transition-opacity", working && "opacity-60")}>
                   <FaceCross
-                    renderTile={(face, prop) => (
-                      <a
-                        href={result.faces[face].url}
-                        download={`${prop}.png`}
-                        title={f(s.downloadFace, { name: prop })}
-                        className="group absolute inset-0 overflow-hidden rounded-s bg-fg/[0.06] outline-none focus-visible:ring-2 focus-visible:ring-accent"
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={result.faces[face].url} alt={s.faces[face]} className="size-full object-cover transition-transform duration-300 ease-[var(--ease)] group-hover:scale-[1.04]" />
-                        <span className="absolute inset-x-1 bottom-1 truncate rounded-full bg-black/55 px-2 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur sm:text-[11.5px]">
-                          {prop}
-                        </span>
-                        <span className="absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                          <Download width={14} height={14} />
-                        </span>
-                      </a>
-                    )}
+                    renderTile={(face, prop) =>
+                      result ? (
+                        <a
+                          href={result.faces[face].url}
+                          download={`${prop}.png`}
+                          title={f(s.downloadFace, { name: prop })}
+                          className="group absolute inset-0 overflow-hidden rounded-[6px] bg-fg/[0.06] outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={result.faces[face].url} alt={s.faces[face]} className="size-full object-cover transition-transform duration-300 ease-[var(--ease)] group-hover:scale-[1.04]" />
+                          <span className="absolute inset-x-1 bottom-1 truncate rounded-full bg-[#1f1f1f]/80 px-2 py-0.5 text-center text-[10.5px] font-semibold text-white sm:text-[11px]">
+                            {prop.replace("Skybox", "")}
+                          </span>
+                        </a>
+                      ) : (
+                        <span className="scan-shimmer absolute inset-0 rounded-[6px] bg-fg/[0.06]" />
+                      )
+                    }
                   />
                 </div>
-              ) : (
-                <EmptyState icon={<SfCube size={26} />} title={s.resultEmpty} sub={s.resultEmptySub} />
-              )}
-            </CardBox>
-          ) : (
-            <CardBox>
-              <CardHeader title={s.mergeSlots} aside={<Badge tone={Object.keys(slots).length === 6 ? "ok" : "neutral"}>{f(s.mergeReady, { n: Object.keys(slots).length })}</Badge>} />
-              <div className="p-3 sm:p-4">
-                <DropZone
-                  multiple
-                  label={s.mergeSlots}
-                  onFiles={(files) => void addMergeFiles(files)}
-                  className="mb-3 flex items-center justify-center gap-2 rounded border border-dashed border-line-2 px-4 py-4 text-[13.5px] text-fg-2 hover:border-fg-3 hover:text-fg"
-                >
-                  <MediaImagePlus width={18} height={18} /> {s.mergeSlotsSub}
-                </DropZone>
-                <FaceCross
-                  renderTile={(face, prop) => {
-                    const slot = slots[face];
-                    return (
-                      <div className="group absolute inset-0">
-                        <DropZone
-                          label={f(s.pickFace, { name: s.faces[face] })}
-                          onFiles={(files) => void addMergeFiles(files, face)}
-                          className={cn(
-                            "absolute inset-0 overflow-hidden rounded-s",
-                            slot ? "bg-fg/[0.06]" : "border border-dashed border-line-2 bg-fg/[0.03] hover:border-fg-3",
-                          )}
-                        >
-                          {slot ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={slot.url} alt={s.faces[face]} className="size-full object-cover" />
-                          ) : (
-                            <span className="grid size-full place-items-center text-fg-3">
-                              <MediaImagePlus width={18} height={18} />
-                            </span>
-                          )}
-                          <span className="absolute inset-x-1 bottom-1 truncate rounded-full bg-black/55 px-2 py-0.5 text-center text-[10.5px] font-semibold text-white backdrop-blur sm:text-[11.5px]">
-                            {prop}
-                          </span>
-                        </DropZone>
-                        {slot && (
-                          <button
-                            type="button"
-                            aria-label={f(s.clearFace, { name: s.faces[face] })}
-                            title={f(s.clearFace, { name: s.faces[face] })}
-                            onClick={() => clearSlot(face)}
-                            className="absolute right-1 top-1 grid size-7 cursor-pointer place-items-center rounded-full bg-black/55 text-white opacity-0 backdrop-blur transition-opacity hover:bg-black/75 focus-visible:opacity-100 group-hover:opacity-100 max-[1023px]:opacity-100"
-                          >
-                            <Trash width={13} height={13} />
-                          </button>
-                        )}
-                      </div>
-                    );
-                  }}
-                />
+              </section>
+              <InstallCard faces={result?.faces ?? null} stale={working} atmosphere={atmosphere} />
+            </div>
+          </>
+        )}
+
+        {mode === "merge" && (
+          <>
+            <section className="mt-8 desk:mt-5">
+              <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)]">
+                <div className="min-w-0">
+                  <h2 className="font-display text-[24px] font-medium tracking-[-0.03em] desk:text-[17px]">{s.mergeSlots}</h2>
+                  <div className="mt-5">
+                    <FaceCross
+                      renderTile={(face, prop) => {
+                        const slot = slots[face];
+                        return (
+                          <div className="group absolute inset-0">
+                            <DropZone
+                              label={f(s.pickFace, { name: s.faces[face] })}
+                              onFiles={(files) => void addMergeFiles(files, face)}
+                              className={cn(
+                                "absolute inset-0 overflow-hidden rounded-[6px]",
+                                slot ? "bg-fg/[0.06]" : "border-[1.5px] border-dashed border-line-2 hover:border-fg",
+                              )}
+                            >
+                              {slot ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={slot.url} alt={s.faces[face]} className="size-full object-cover" />
+                              ) : (
+                                <span className="grid size-full place-items-center text-fg-3">
+                                  <MediaImagePlus width={18} height={18} />
+                                </span>
+                              )}
+                              <span className="absolute inset-x-1 bottom-1 truncate rounded-full bg-[#1f1f1f]/80 px-2 py-0.5 text-center text-[10.5px] font-semibold text-white sm:text-[11px]">
+                                {prop.replace("Skybox", "")}
+                              </span>
+                            </DropZone>
+                            {slot && (
+                              <button
+                                type="button"
+                                aria-label={f(s.clearFace, { name: s.faces[face] })}
+                                title={f(s.clearFace, { name: s.faces[face] })}
+                                onClick={() => clearSlot(face)}
+                                className="absolute right-1 top-1 grid size-7 cursor-pointer place-items-center rounded-full bg-[#1f1f1f]/80 text-white opacity-0 transition-opacity hover:bg-[#1f1f1f] focus-visible:opacity-100 group-hover:opacity-100 max-[1023px]:opacity-100"
+                              >
+                                <Trash width={13} height={13} />
+                              </button>
+                            )}
+                          </div>
+                        );
+                      }}
+                    />
+                  </div>
+                </div>
+                {merged && (
+                  <div className="rise min-w-0">
+                    <h2 className="font-display text-[24px] font-medium tracking-[-0.03em] desk:text-[17px]">{s.mergeDone}</h2>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={merged.url} alt={s.mergeDone} className="mt-5 aspect-[2/1] w-full rounded-[12px] bg-fg/[0.06] object-cover" />
+                  </div>
+                )}
               </div>
-            </CardBox>
-          )}
+            </section>
 
-          {mode === "convert" && <InstallCard faces={result?.faces ?? null} stale={busy || stale} atmosphere={atmosphere} />}
-        </div>
+            <ActionBar
+              status={
+                busy ? (
+                  <Status tone="busy">{s.merging}</Status>
+                ) : merged ? (
+                  <Status tone="ok">{f(s.mergeDoneSize, { w: mergeSize * 4, h: mergeSize * 2 })}</Status>
+                ) : (
+                  <Status tone={filled === 6 ? "ok" : "muted"}>{f(s.mergeReady, { n: filled })}</Status>
+                )
+              }
+            >
+              {merged ? (
+                <>
+                  <Button variant="outline" iconRight={<ArrowRight width={16} height={16} />} onClick={() => void sendMergedToConvert()}>
+                    {s.useInConvert}
+                  </Button>
+                  <Button variant="primary" size="lg" icon={<Download width={18} height={18} />} onClick={() => saveBlob(merged.blob, `skybox-panorama-${mergeSize * 4}.png`)}>
+                    {s.downloadPanorama}
+                  </Button>
+                </>
+              ) : (
+                <Button variant="primary" size="lg" loading={busy} disabled={!filled} onClick={() => void exportMerge(mergeSize)}>
+                  {busy ? s.merging : s.merge}
+                </Button>
+              )}
+            </ActionBar>
 
-        <div className="flex min-w-0 flex-col gap-6">
-          {mode === "convert" && (
-            <InputCard
-              source={source}
-              flat={flat}
-              onFlat={changeFlat}
-              seam={seam}
-              onSeam={changeSeam}
-              faceSize={size}
-              onFile={(file) => void loadConvert(file)}
-              onRemove={clearConvert}
-            />
-          )}
-          {mode === "convert" ? (
-            <AdjustPanel
-              adjust={adjust}
-              onAdjust={setAdjust}
-              size={size}
-              onSize={setSize}
-              maxFace={maxFace}
-              disabled={!source || Boolean(errorText)}
-              busy={busy || stale}
-              hasResult={Boolean(result)}
-            />
-          ) : null}
-          {mode === "convert" && result && atmoAuto && atmoEdit && (
-            <AtmospherePanel value={atmoEdit} auto={atmoAuto} on={atmoOn} onToggle={setAtmoOn} onChange={setAtmoEdit} />
-          )}
-          {mode === "merge" ? (
-            <MergePanel
-              filled={Object.keys(slots).length}
-              busy={busy}
-              merged={merged}
-              onMerge={(faceSize) => void exportMerge(faceSize)}
-              onUseInConvert={() => void sendMergedToConvert()}
-              maxFace={maxFace}
-            />
-          ) : null}
-        </div>
+            <Drawer title={t.imgtools.drawer} meta={`${mergeSize * 4}px`}>
+              <DrawerGroup title={s.mergeWidth} className="max-w-md">
+                <Segmented
+                  label={s.mergeWidth}
+                  value={mergeSize}
+                  onChange={(n) => {
+                    setMergeSize(n);
+                    setMerged((prev) => {
+                      release(prev?.url);
+                      return null;
+                    });
+                  }}
+                  options={MERGE_SIZES.filter((n) => n <= maxFace).map((n) => ({ value: n, label: `${n * 4}px` }))}
+                />
+                <p className="text-[13px] leading-relaxed text-fg-3">{s.mergeWidthHint}</p>
+              </DrawerGroup>
+            </Drawer>
+          </>
+        )}
       </div>
     </div>
   );

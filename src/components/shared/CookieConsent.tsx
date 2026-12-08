@@ -50,7 +50,7 @@ export default function CookieConsent() {
         open ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-6 opacity-0",
       )}
     >
-      <div className="mat rounded-l border border-line/70 bg-raised p-5 shadow-[var(--elev-3)]">
+      <div className="toast-paper p-5 pl-6">
         <h2 id="consent-title" className="text-[15px] font-semibold">
           {C.title}
         </h2>
@@ -68,7 +68,7 @@ export default function CookieConsent() {
           <NavArrowDown width={14} height={14} className={cn("transition-transform duration-300", details && "rotate-180")} />
         </button>
         <div id={detailsId} hidden={!details}>
-          <dl className="mt-3 grid gap-2 border-t border-line/70 pt-3">
+          <dl className="mt-3 grid gap-2 border-t border-line pt-3">
             {C.items.map(([k, v]) => (
               <div key={k} className="grid grid-cols-[96px_minmax(0,1fr)] gap-3 text-[12.5px] leading-snug">
                 <dt className="font-mono text-fg-2">{k}</dt>

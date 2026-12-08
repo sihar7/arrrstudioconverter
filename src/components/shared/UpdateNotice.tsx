@@ -59,10 +59,10 @@ export default function UpdateNotice() {
   return (
     <div
       role="status"
-      className="relative w-full overflow-hidden rounded-[14px] border border-line/60 bg-raised/95 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.5),inset_0_0.5px_0_rgb(255_255_255/0.06)] backdrop-blur-xl light:bg-white/95 light:shadow-[0_12px_32px_-12px_rgb(0_0_0/0.22),0_0_0_0.5px_rgb(0_0_0/0.06)]"
+      className="toast-paper"
     >
-      <div className="flex items-start gap-3 py-3 pl-3 pr-12">
-        <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-accent/15 text-accent">
+      <div className="flex items-start gap-3 py-3 pl-4 pr-12">
+        <span aria-hidden="true" className="ink-dot grid size-10 shrink-0 place-items-center rounded-full">
           {phase === "downloading" || phase === "manual" ? (
             <Download width={19} height={19} strokeWidth={1.9} className={phase === "downloading" ? "update-bob" : undefined} />
           ) : (
@@ -95,7 +95,7 @@ export default function UpdateNotice() {
         type="button"
         aria-label={t.common.close}
         onClick={close}
-        className="absolute right-1 top-1 grid size-11 cursor-pointer place-items-center rounded-full text-fg-3 transition-colors hover:bg-fg/[0.07] hover:text-fg"
+        className="absolute right-1 top-1 grid size-11 cursor-pointer place-items-center rounded-full text-fg-3 transition-colors hover:bg-raised hover:text-fg"
       >
         <Xmark width={16} height={16} />
       </button>

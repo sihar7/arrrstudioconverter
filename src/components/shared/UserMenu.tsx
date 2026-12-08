@@ -19,7 +19,7 @@ export function Avatar({ src, name, size = 30 }: { src: string | null; name: str
   ) : (
     <span
       style={{ width: size, height: size }}
-      className="flex items-center justify-center rounded-full border border-line-2 bg-raised font-display text-[12px] font-bold text-fg"
+      className="ink-dot flex items-center justify-center rounded-full font-display text-[12px] font-bold"
     >
       {name.slice(0, 1).toUpperCase()}
     </span>
@@ -52,11 +52,11 @@ export function QuotaPill({ className }: { className?: string } = {}) {
       title={q.long}
       className={cn(
         "inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[12.5px] font-semibold transition-[background-color,scale] duration-150 active:scale-[0.96]",
-        q.low ? "bg-warn/12 text-warn hover:bg-warn/20" : "bg-tonal text-on-tonal hover:brightness-110",
+        q.low ? "border-[1.5px] border-warn/50 text-warn hover:bg-warn/10" : "border-[1.5px] border-line text-fg hover:border-fg",
         className,
       )}
     >
-      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
+      <span className={cn("size-2 rounded-full", q.low ? "bg-current" : "ink-dot")} aria-hidden="true" />
       {q.short}
     </Link>
   );
@@ -86,7 +86,7 @@ export default function UserMenu({ placement = "down", full = false }: { placeme
   if (isLoading) return <Skeleton className={cn("h-10 rounded-full", full ? "w-full" : "w-20")} />;
   if (!data?.user) {
     return (
-      <ButtonLink href="/login" variant="ghost" size="sm" className={cn(full && "w-full")}>
+      <ButtonLink href="/login" variant="primary" size="sm" className={cn(full && "w-full")}>
         {t.nav.login}
       </ButtonLink>
     );
@@ -94,7 +94,7 @@ export default function UserMenu({ placement = "down", full = false }: { placeme
 
   const u = data.user;
   const plan = data.plan ?? { id: "free" as const, expiresAt: null };
-  const item = "state-layer flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-s px-2.5 py-2 text-[14px] text-fg-2 transition-colors hover:bg-hover hover:text-fg";
+  const item = "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[8px] px-2.5 py-2 text-[14px] text-fg-2 transition-colors hover:bg-raised hover:text-fg";
   return (
     <div ref={ref} className="relative">
       <button
@@ -103,8 +103,8 @@ export default function UserMenu({ placement = "down", full = false }: { placeme
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "state-layer flex h-10 cursor-pointer items-center gap-2 rounded-s pl-1 pr-2.5 transition-colors",
-          full && "h-11 w-full gap-2.5 rounded-[10px] pl-1.5 text-left",
+          "flex h-10 cursor-pointer items-center gap-2 rounded-full pl-1 pr-2.5 transition-colors hover:bg-raised",
+          full && "h-11 w-full gap-2.5 rounded-[8px] pl-1.5 text-left",
           !full && placement === "up" && "mx-auto pr-1",
           open && "bg-raised",
         )}
@@ -127,7 +127,7 @@ export default function UserMenu({ placement = "down", full = false }: { placeme
         data-open={open}
         style={{ "--origin": placement === "up" ? "bottom left" : "top right" } as CSSProperties}
         className={cn(
-          "ios-pop mat absolute z-[60] max-h-[calc(100dvh-88px)] w-64 overflow-y-auto rounded-l border border-line/70 bg-raised p-1.5 shadow-[var(--elev-3)]",
+          "ios-pop absolute z-[60] max-h-[calc(100dvh-88px)] w-64 overflow-y-auto rounded-[10px] border border-line bg-surface p-1.5 shadow-[var(--elev-3)]",
           placement === "up" ? "bottom-[calc(100%+8px)] left-0" : "right-0 top-[calc(100%+10px)]",
         )}
       >
@@ -142,16 +142,16 @@ export default function UserMenu({ placement = "down", full = false }: { placeme
           role="menuitem"
           href="/pricing"
           onClick={() => setOpen(false)}
-          className="state-layer mx-1.5 mb-1 flex min-h-11 items-center justify-between gap-3 rounded-s bg-surface px-3 py-2 transition-colors hover:bg-hover"
+          className="mx-1 mb-1 flex min-h-11 items-center justify-between gap-3 rounded-[8px] bg-paper px-3 py-2 transition-colors hover:bg-hover"
         >
           <span className="min-w-0">
-            <span className="caps block text-[10px] text-fg">{f(t.plan.badge, { plan: t.plan.names[plan.id] })}</span>
+            <span className="block text-[13px] font-semibold text-fg">{f(t.plan.badge, { plan: t.plan.names[plan.id] })}</span>
             <span className="block truncate text-[12px] text-fg-3">
               {plan.id === "free" ? t.plan.taglines.free : plan.expiresAt ? f(t.plan.until, { date: formatDate(plan.expiresAt, lang) }) : t.plan.permanent}
             </span>
           </span>
           {plan.id === "free" ? (
-            <span className="caps shrink-0 rounded-xs bg-accent px-2 py-1 text-[10px] text-on-accent">{t.plan.upgrade}</span>
+            <span className="ink-dot shrink-0 rounded-full px-2.5 py-1 text-[12px] font-semibold">{t.plan.upgrade}</span>
           ) : (
             <AppIcon tone="orange" size={28}>
               <SfCrown filled />
@@ -160,7 +160,7 @@ export default function UserMenu({ placement = "down", full = false }: { placeme
         </Link>
         {u.isAdmin && (
           <>
-            <div className="my-1.5 h-px bg-line" />
+            <div className="mx-2 my-1.5 h-px bg-line" />
             <Link role="menuitem" href="/obfuscator" className={item} onClick={() => setOpen(false)}>
               <AppIcon tone="green" size={28}>
                 <SfLock filled />
@@ -183,7 +183,7 @@ export default function UserMenu({ placement = "down", full = false }: { placeme
             </Link>
           </>
         )}
-        <div className="my-1.5 h-px bg-line" />
+        <div className="mx-2 my-1.5 h-px bg-line" />
         <button
           role="menuitem"
           type="button"

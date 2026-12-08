@@ -1,8 +1,7 @@
 "use client";
 
 import { useT } from "@/hooks/useT";
-import MemberGate from "@/components/shared/MemberGate";
-import { SfArrowUpDoc } from "@/components/icons/SfIcons";
+import LoginInvite from "@/components/roblox/LoginInvite";
 import UploadScreen from "./UploadScreen";
 
 /** Upload audio khusus member (login Discord) — upload Roblox & Riwayat terikat ke akun */
@@ -10,8 +9,16 @@ export default function UploadGate() {
   const { t } = useT();
   const U = t.fileUpload;
   return (
-    <MemberGate eyebrow={U.eyebrow} title={U.title} sub={U.sub} loginTitle={U.loginTitle} loginSub={U.loginSub} next="/upload" icon={<SfArrowUpDoc size={26} />}>
+    <LoginInvite
+      eyebrow={U.eyebrow}
+      title={U.title}
+      loginTitle={U.loginTitle}
+      loginSub={U.loginSub}
+      steps={U.loginSteps}
+      next="/upload"
+      ill={{ name: "cta", w: 918, h: 754 }}
+    >
       <UploadScreen />
-    </MemberGate>
+    </LoginInvite>
   );
 }

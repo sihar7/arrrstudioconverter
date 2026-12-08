@@ -2,8 +2,8 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export const inputClass =
-  // Field iOS: isi abu sistem tanpa garis; fokus = tepi aksen + cincin lembut
-  "h-12 w-full min-w-0 rounded border border-transparent bg-fg/[0.06] px-4 text-[15px] text-fg placeholder:text-fg-3 transition-[background-color,border-color,box-shadow] duration-200 hover:bg-fg/[0.08] focus:border-accent/70 focus:bg-transparent focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_18%,transparent)] focus:outline-none aria-[invalid=true]:border-err disabled:opacity-40 desk:h-9 desk:rounded-[8px] desk:px-3 desk:text-[13.5px] desk:focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_18%,transparent)]";
+  // Studio Kertas: kertas putih (terang) / tinta (gelap), garis 1.5px; fokus = garis tinta + cincin amber tipis
+  "h-12 w-full min-w-0 rounded-[10px] border-[1.5px] border-line bg-surface px-4 text-[15px] text-fg placeholder:text-fg-3 transition-[border-color,box-shadow] duration-200 hover:border-line-2 focus:border-fg focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand)_45%,transparent)] focus:outline-none aria-[invalid=true]:border-err aria-[invalid=true]:focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--err)_22%,transparent)] disabled:cursor-not-allowed disabled:opacity-45 desk:h-9 desk:rounded-[8px] desk:px-3 desk:text-[13.5px] desk:focus:shadow-[0_0_0_2px_color-mix(in_srgb,var(--brand)_45%,transparent)]";
 
 interface FieldProps {
   label: ReactNode;
@@ -22,7 +22,7 @@ export default function Field({ label, hint, error, className, aside, children }
   return (
     <div className={cn("flex flex-col gap-2 desk:gap-1.5", className)}>
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={id} className="text-[13px] font-semibold text-fg-2 desk:text-[12px]">
+        <label htmlFor={id} className="text-[13.5px] font-semibold text-fg desk:text-[12.5px]">
           {label}
         </label>
         {aside}

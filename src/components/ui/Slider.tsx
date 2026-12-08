@@ -23,7 +23,7 @@ export default function Slider({ label, value, min, max, step, defaultValue, onC
   return (
     <div className={cn("flex flex-col gap-1", disabled && "opacity-45")}>
       <div className="flex items-center justify-between">
-        <label htmlFor={id} className="text-[14px] font-medium text-fg">
+        <label htmlFor={id} className="text-[14px] font-semibold text-fg desk:text-[13px]">
           {label}
         </label>
         <button
@@ -32,8 +32,8 @@ export default function Slider({ label, value, min, max, step, defaultValue, onC
           disabled={!changed || disabled}
           title={changed ? "Reset" : undefined}
           className={cn(
-            "h-7 rounded-s px-2.5 font-mono text-[12px] tabular-nums transition-colors",
-            changed ? "state-layer cursor-pointer bg-tonal text-on-tonal" : "text-fg-3",
+            "h-7 rounded-full border px-2.5 font-mono text-[12px] tabular-nums transition-colors",
+            changed ? "state-layer cursor-pointer border-fg bg-brand-soft text-fg" : "border-transparent text-fg-3",
           )}
         >
           {format ? format(value) : value}

@@ -50,7 +50,7 @@ export default function CompareView({
         />
       )}
       <div
-        className="checker relative mx-auto max-h-[68vh] w-full overflow-hidden rounded"
+        className="checker relative mx-auto max-h-[68vh] w-full overflow-hidden rounded-[10px] ring-1 ring-inset ring-fg/[0.08]"
         style={{ aspectRatio: String(ratio), maxWidth: `calc(68vh * ${ratio})` } as CSSProperties}
       >
         {(!showAfter || comparing) && (
@@ -68,12 +68,12 @@ export default function CompareView({
         {comparing && (
           <>
             <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white/90 shadow-[0_0_0_1px_rgba(0,0,0,0.2)]" style={{ left: `${pos}%` }}>
-              <span className="absolute left-1/2 top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-black shadow-[0_4px_14px_rgba(0,0,0,0.35)]">
+              <span className="absolute left-1/2 top-1/2 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-[1.5px] border-[#1f1f1f] bg-[#F9C265] text-[#1f1f1f] shadow-[0_4px_14px_rgba(0,0,0,0.3)]">
                 <ArrowSeparate width={16} height={16} strokeWidth={2} />
               </span>
             </div>
-            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11.5px] font-semibold text-white backdrop-blur">{s.before}</span>
-            <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11.5px] font-semibold text-white backdrop-blur">{s.after}</span>
+            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-[#1f1f1f]/85 px-3 py-1 text-[12px] font-semibold text-white">{s.before}</span>
+            <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-[#1f1f1f]/85 px-3 py-1 text-[12px] font-semibold text-white">{s.after}</span>
             <input
               type="range"
               min={0}

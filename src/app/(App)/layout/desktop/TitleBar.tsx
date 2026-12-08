@@ -41,7 +41,7 @@ const subscribe = (cb: () => void) => {
 /**
  * Toolbar di atas area kerja (kanan sidebar) — seluruh bar = area seret jendela.
  * Kiri: kembali/maju · judul halaman yang baru muncul setelah judul besar di konten terlewati (large title
- * macOS) · kanan: bahasa & tema · ruang tombol jendela Windows (--caption-w). Latar kaca + garis hanya saat discroll.
+ * macOS) · kanan: bahasa & tema · ruang tombol jendela Windows (--caption-w). Latar kertas polos; garis bawah hanya saat discroll.
  */
 export default function TitleBar() {
   const pathname = usePathname();
@@ -54,13 +54,13 @@ export default function TitleBar() {
   const titleKey = Object.entries(TITLES).find(([href]) => pathname.startsWith(href))?.[1];
 
   const navBtn =
-    "grid size-8 cursor-pointer place-items-center rounded-[8px] text-fg-2 transition-colors hover:bg-fg/[0.07] hover:text-fg active:scale-95 disabled:pointer-events-none disabled:opacity-30";
+    "grid size-8 cursor-pointer place-items-center rounded-full text-fg-2 transition-colors hover:bg-hover hover:text-fg active:translate-y-px disabled:pointer-events-none disabled:opacity-30";
 
   return (
     <header
       className={cn(
         "app-drag fixed right-0 top-0 z-40 flex h-[var(--bar-h)] items-center gap-3 border-b pl-4 pr-[calc(var(--caption-w)+10px)] transition-[background-color,border-color,left] duration-[var(--spring-dur)] ease-[var(--spring)] left-[var(--side-w)]",
-        scrolled ? "border-[var(--hairline)] bg-[var(--glass)] backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-bg",
+        scrolled ? "border-line bg-bg" : "border-transparent bg-bg",
       )}
     >
       <a
@@ -80,7 +80,7 @@ export default function TitleBar() {
       <p
         aria-hidden={!pastTitle}
         className={cn(
-          "min-w-0 flex-1 truncate text-[14px] font-semibold tracking-[-0.01em] transition-[opacity,translate] duration-300 ease-[var(--ease)]",
+          "min-w-0 flex-1 truncate text-[14.5px] font-semibold tracking-[-0.02em] transition-[opacity,translate] duration-300 ease-[var(--ease)]",
           pastTitle && titleKey ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0",
         )}
       >

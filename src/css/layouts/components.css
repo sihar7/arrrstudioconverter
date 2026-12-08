@@ -2,27 +2,105 @@
    css/layouts/components.css — primitive visual kecil yang dipakai ulang
    ============================================================ */
 
-/* Eyebrow — label mono kapital kecil diawali titik (gaya referensi) */
+/* Eyebrow — label sans kecil diawali titik amber (tanpa kapital mono) */
 .eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
   line-height: 1.4;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--fg-3);
+  letter-spacing: -0.005em;
+  color: var(--fg-2);
 }
 .eyebrow::before {
   content: "";
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: currentColor;
-  opacity: 0.7;
+  background: var(--brand);
+  box-shadow: 0 0 0 1.5px var(--fg);
+}
+
+/* Kata aksen judul — serif miring di dalam pill bergaris (ciri referensi: "Skills", "Smart", "Courses").
+   brand = isi amber + garis tinta · ink = isi tinta + teks amber · line = hanya garis */
+.accent-word {
+  display: inline-block;
+  padding: 0.02em 0.3em 0.08em;
+  border: 2px solid var(--fg);
+  border-radius: 999px;
+  background: var(--brand);
+  color: var(--on-brand);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.accent-word[data-tone="ink"] {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--brand);
+}
+.accent-word[data-tone="line"] {
+  border-color: var(--brand);
+  background: transparent;
+  color: var(--brand);
+}
+.accent-word[data-tone="onbrand"] {
+  border-color: var(--on-brand);
+  background: var(--on-brand);
+  color: var(--brand);
+}
+/* Gelap: pill "tinta" di atas permukaan gelap = amber isi + teks tinta (krem+amber kontrasnya rendah) */
+html:not([data-theme="light"]) .accent-word[data-tone="ink"] {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: var(--on-brand);
+}
+
+/* Alas ilustrasi bergaris tinta: terang = tanpa alas (menyatu dengan kertas), gelap = lembar kertas */
+.ill-plate {
+  border-radius: 28px;
+  background: var(--ill-plate);
+}
+html:not([data-theme="light"]) .ill-plate {
+  padding: 5%;
+}
+html:not([data-theme="light"]) .ill-plate-sm {
+  padding: 6px;
+  border-radius: 14px;
+}
+
+/* Ilustrasi hero melayang pelan (transform saja; reduced-motion dimatikan global) */
+.hero-float {
+  animation: hero-float 7s ease-in-out infinite;
+}
+@keyframes hero-float {
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+/* Coretan tangan kecil di pojok judul (tiga garis "sinar" referensi) */
+.spark-mark {
+  position: relative;
+}
+.spark-mark::before {
+  content: "";
+  position: absolute;
+  left: -0.55em;
+  top: -0.35em;
+  width: 0.5em;
+  height: 0.5em;
+  background:
+    linear-gradient(var(--fg), var(--fg)) 50% 0 / 2px 42% no-repeat,
+    linear-gradient(var(--fg), var(--fg)) 0 60% / 42% 2px no-repeat;
+  rotate: -18deg;
+  border-radius: 2px;
 }
 
 /* Label kecil ala header seksi iOS (footnote kapital, tracking tipis) */
@@ -33,29 +111,28 @@
   text-transform: uppercase;
 }
 
-/* Judul display — Sora: rapat & tegas */
+/* Judul display — Hanken Grotesk medium, rapat */
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.035em;
 }
-/* Bagian kedua judul dua nada ("Convert lagu, siap Roblox.") — abu, bukan warna/serif lain */
+/* Bagian kedua judul dua nada — serif miring amber-gelap (pengganti abu) */
 .tone-2 {
-  color: var(--fg-3);
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--brand-deep);
 }
 
-/* Krom terpoles — garis cakrawala gelap di tengah huruf seperti pantulan logam asli */
+/* Nama kelas lama (krom) dipertahankan: kini kata aksen serif miring tanpa pill */
 .metal-text {
-  background: linear-gradient(
-    180deg,
-    var(--accent-strong) 0%,
-    var(--accent) 46%,
-    var(--fg-3) 50%,
-    var(--accent) 62%,
-    var(--accent-strong) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--brand-deep);
 }
 
 /* Tautan teks: garis bawah tumbuh dari kiri saat hover */
@@ -335,118 +412,53 @@
 }
 
 /* ============================================================
-   MATERIAL — gaya iOS: permukaan bersih berlapis (grouped), kaca tipis,
-   garis rambut 0.5px, sorot cahaya lembut dari atas. TANPA gambar tekstur
-   (nol request tambahan). Kelas lama (.mat, .forged, .forged-tile, .btn-plate,
-   .engrave) dipertahankan namanya supaya semua halaman ikut berubah.
+   MATERIAL — "Studio Kertas": permukaan rata seperti kertas, bayangan lembut
+   hangat, tanpa kilau/kaca. Nama kelas lama (.mat, .forged, .forged-tile,
+   .btn-plate, .engrave) dipertahankan supaya semua halaman ikut berubah.
    ============================================================ */
 :root {
-  --sheen: radial-gradient(80% 55% at 50% -10%, rgba(235, 238, 245, 0.075), transparent 65%);
-  --spot: rgba(230, 232, 235, 0.1);
-  --mat-edge: rgba(255, 255, 255, 0.06);
-  --mat-edge-low: rgba(0, 0, 0, 0.25);
-  --hairline: rgba(255, 255, 255, 0.09);
-  /* Kenop slider = thumb putih iOS */
+  --spot: transparent;
+  --mat-edge: transparent;
+  --mat-edge-low: transparent;
+  --hairline: var(--line);
   --knob: #ffffff;
-  --knob-shadow: 0 0.5px 4px rgba(0, 0, 0, 0.12), 0 6px 13px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
-}
-html[data-theme="light"] {
-  --sheen: radial-gradient(80% 50% at 50% -10%, rgba(255, 255, 255, 0.7), transparent 65%);
-  --spot: rgba(255, 255, 255, 0.55);
-  --mat-edge: rgba(255, 255, 255, 1);
-  --mat-edge-low: rgba(0, 0, 0, 0.04);
-  --hairline: rgba(60, 60, 67, 0.1); /* iOS: kartu dipisah lewat warna, bukan garis */
-}
-/* Terang ala iOS: kartu putih melayang tipis di atas #F2F2F7 (tanpa bayangan gelap tebal) */
-html[data-theme="light"] .mat {
-  box-shadow:
-    0 0 0 0.5px rgba(0, 0, 0, 0.03),
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 6px 20px -10px rgba(0, 0, 0, 0.1);
-}
-html[data-theme="light"] .forged {
-  background: radial-gradient(70% 60% at 75% 10%, #ffffff, transparent 70%), var(--bg);
-}
-html[data-theme="light"] .forged-tile {
-  background: var(--surface);
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 6px 16px -6px rgba(0, 0, 0, 0.12);
-}
-html[data-theme="light"] .btn-plate {
-  box-shadow: none;
-}
-/* Judul dua nada ala Apple: baris kedua abu sistem (krom berkilap tidak cocok di latar terang) */
-html[data-theme="light"] .metal-text {
-  background: none;
-  color: var(--fg-3);
+  --knob-shadow: 0 0 0 1.5px var(--fg), 0 2px 6px rgb(0 0 0 / 0.18);
 }
 
-/* Latar halaman: cahaya lembut dari atas (gradient murni, fixed, tanpa reflow) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--sheen);
-}
-
-/* Permukaan kartu/dialog/menu: highlight tipis di tepi atas + bayangan lembut */
+/* Permukaan kartu/dialog/menu */
 .mat {
-  box-shadow:
-    inset 0 0.5px 0 var(--mat-edge),
-    0 1px 2px rgba(0, 0, 0, 0.06),
-    0 8px 24px -12px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--elev-2);
 }
 
-/* Bidang hero/CTA/footer: cahaya ambien netral (pengganti tekstur forged) */
+/* Bidang hero/CTA/footer lama: kertas krem (terang) / tinta pekat (gelap) */
 .forged {
-  background:
-    radial-gradient(70% 60% at 75% 15%, color-mix(in srgb, var(--fg) 7%, transparent), transparent 70%),
-    radial-gradient(50% 50% at 10% 90%, color-mix(in srgb, var(--fg) 4%, transparent), transparent 70%),
-    var(--bg);
+  background: var(--paper);
 }
 .forged-spot {
-  background: radial-gradient(42rem 30rem at 70% 30%, var(--spot), transparent 70%);
+  background: none;
 }
-/* Ubin ikon netral (empty state) — squircle iOS */
+/* Ubin ikon (empty state) — piringan amber lembut dengan glyph amber gelap */
 .forged-tile {
   border-radius: 22%;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--fg) 7%, transparent), transparent), var(--raised);
-  box-shadow:
-    inset 0 0.5px 0 var(--mat-edge),
-    0 8px 20px -8px rgba(0, 0, 0, 0.35);
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--brand) 55%, transparent);
 }
 
-/* Pemisah = garis rambut iOS */
+/* Pemisah */
 .engrave {
-  height: 0.5px;
+  height: 1px;
   border: 0;
   background: var(--hairline);
 }
 
-/* Tombol primer: datar ala iOS (nama kelas lama dipertahankan) */
 .btn-plate {
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: none;
 }
 
-/* Kilau menyapu saat hover — sekali lewat, seperti cahaya melintas di logam */
+/* .mat-shine dulu kilau menyapu — dibuang (gaya rata); kelas dibiarkan sebagai no-op */
 .mat-shine {
   position: relative;
-  overflow: hidden;
-}
-.mat-shine::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.08) 50%, transparent 60%);
-  transform: translateX(-100%);
-}
-@media (hover: hover) {
-  .mat-shine:hover::after {
-    transform: translateX(100%);
-    transition: transform 0.9s var(--ease);
-  }
 }
 
 /* Hero: tirai gelap supaya teks di atas cakram tetap terbaca */
@@ -655,13 +667,11 @@ body::before {
     place-items: center;
     width: var(--size);
     height: var(--size);
-    /* Monokrom silver (rombak 2026-10-31): ubin gelap + glyph silver; --tone tidak lagi mewarnai */
-    border-radius: calc(var(--size) * 0.28);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0) 60%), var(--raised);
-    color: var(--accent);
-    box-shadow:
-      inset 0 0.5px 0 rgb(255 255 255 / 0.1),
-      0 0 0 1px var(--hairline, rgb(255 255 255 / 0.06));
+    /* "Studio Kertas": piringan amber lembut + garis tinta tipis, glyph tinta/amber */
+    border-radius: calc(var(--size) * 0.3);
+    background: var(--brand-soft);
+    color: var(--brand-deep);
+    box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--brand) 60%, transparent);
     transition: scale var(--spring-dur) var(--spring-bounce);
   }
   .app-icon > svg {
@@ -693,36 +703,29 @@ body::before {
     transition: scale 0.1s var(--ease);
   }
 
-  /* Tab bar iOS 26: kapsul kaca melayang + gelembung aktif yang meluncur */
+  /* Permukaan melayang (dock pilihan, tombol ke-atas): lembar kertas rata — tanpa kaca/blur */
   .tabbar-glass {
-    background: color-mix(in srgb, var(--surface) 74%, transparent);
-    border: 0.5px solid color-mix(in srgb, var(--fg) 14%, transparent);
-    box-shadow:
-      inset 0 0.5px 0 color-mix(in srgb, #fff 18%, transparent),
-      0 10px 30px rgb(0 0 0 / 0.28),
-      0 1px 3px rgb(0 0 0 / 0.2);
-    -webkit-backdrop-filter: blur(22px) saturate(1.8);
-    backdrop-filter: blur(22px) saturate(1.8);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--elev-3);
   }
-  html[data-theme="light"] .tabbar-glass {
-    background: rgba(255, 255, 255, 0.78);
-    border-color: rgba(0, 0, 0, 0.06);
-    box-shadow:
-      0 8px 28px rgba(0, 0, 0, 0.1),
-      0 1px 3px rgba(0, 0, 0, 0.06);
+  /* Tab bar HP: kapsul tinta (dua tema) — teks krem, tab aktif = pill amber yang meluncur */
+  .tabbar-ink {
+    background: var(--ink-bg);
+    color: var(--ink-fg-2);
+    border: 1px solid color-mix(in srgb, var(--ink-fg) 10%, transparent);
+    box-shadow: 0 10px 24px -12px rgb(0 0 0 / 0.45);
   }
   .tab-line {
     position: absolute;
-    bottom: 7px;
+    inset-block: 4px;
     left: 4px;
     width: calc((100% - 8px) / var(--n));
-    height: 2px;
-    padding-inline: 30px;
-    background: var(--fg);
-    background-clip: content-box;
+    border-radius: 999px;
+    background: var(--brand);
     translate: calc(100% * var(--i)) 0;
     transition:
-      translate var(--spring-dur) var(--spring-bounce),
+      translate var(--spring-dur) var(--spring),
       opacity 0.2s var(--ease);
   }
   /* SF Symbol "bounce" saat tab menjadi aktif */
@@ -966,33 +969,75 @@ body::before {
    KULIT APP DESKTOP — studio audio (sidebar · LCD · palette · deck toast)
    ============================================================ */
 
-/* Sidebar: satu tingkat di atas kanvas (source list macOS) — dibedakan lewat tone, garis kanan tipis */
+/* Di @layer components → utilitas Tailwind (fixed, rounded-*, bg-*) tetap bisa menimpa */
+@layer components {
+/* Sidebar = lembar kertas: krem (terang) / tinta hangat (gelap), garis kanan tipis */
 .side-glass {
-  background: color-mix(in oklab, var(--surface) 72%, var(--bg));
+  background: var(--paper);
 }
-html[data-theme="light"] .side-glass {
-  background: #e9e9ee;
+/* Menu aktif sidebar: pill amber bergaris tinta (garis selalu tinta — terbaca di krem & di tinta) */
+.side-pill {
+  border-radius: 999px;
+  background: var(--brand);
+  box-shadow: inset 0 0 0 1.5px var(--on-brand);
+}
+/* Label grup sidebar: teks kecil + garis rambut memanjang ke kanan */
+.side-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.side-group::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--line);
 }
 
-/* "LCD" transport (acuan layar Logic Pro): panel cekung, angka monospace, garis progres di dasar */
+/* Transport bar = strip tinta di dua tema; "LCD" antrean = panel tinta yang sedikit lebih terang */
+.transport-ink {
+  background: var(--ink-bg);
+  color: var(--ink-fg);
+  color-scheme: dark;
+}
 .lcd {
-  background: color-mix(in oklab, var(--bg) 70%, black);
-  box-shadow:
-    inset 0 1px 2px rgb(0 0 0 / 0.45),
-    inset 0 0 0 0.5px rgb(255 255 255 / 0.05),
-    0 0.5px 0 rgb(255 255 255 / 0.04);
+  background: color-mix(in oklab, var(--ink-fg) 7%, var(--ink-bg));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink-fg) 10%, transparent);
 }
 .lcd:hover {
-  background: color-mix(in oklab, var(--bg) 80%, black);
+  background: color-mix(in oklab, var(--ink-fg) 11%, var(--ink-bg));
 }
-html[data-theme="light"] .lcd {
-  background: #f4f4f6;
-  box-shadow:
-    inset 0 1px 2px rgb(0 0 0 / 0.08),
-    inset 0 0 0 0.5px rgb(0 0 0 / 0.08);
+
+/* Kartu notifikasi (deck toast) = lembar kertas dengan rel status di kiri (amber; galat merah, sukses hijau) */
+.toast-paper {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: var(--elev-3);
 }
-html[data-theme="light"] .lcd:hover {
-  background: #efeff2;
+.toast-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--toast-rail, var(--brand));
+}
+.toast-paper[data-tone="ok"] {
+  --toast-rail: var(--ok);
+}
+.toast-paper[data-tone="err"] {
+  --toast-rail: var(--err);
+}
+/* Penanda bulat amber bergaris tinta (ikon notifikasi, ✓) */
+.ink-dot {
+  background: var(--brand);
+  color: var(--on-brand);
+  box-shadow: inset 0 0 0 1.5px var(--on-brand);
+}
 }
 
 /* Command palette: turun sedikit + membesar dari 0.97 (Spotlight) */

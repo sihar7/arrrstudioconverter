@@ -1,75 +1,92 @@
 /* ============================================================
    css/theme/tokens.css — DESIGN TOKENS (primitive → semantic)
-   Bahasa desain (2026-10-31, permintaan user): gaya agensi AI gelap (acuan
-   ai-agency-op-tailwind) dengan BIRU DIGANTI SILVER — kanvas hitam netral,
-   judul display dua nada, tombol pill silver + label mono + glow lembut.
-   Sama dengan app mobile (mobile/lib/theme/tokens.dart) & app desktop.
+   Bahasa desain "Studio Kertas" (2026-12-09, permintaan user — acuan landing e-learning
+   amber/krem/tinta): kertas krem hangat, amber sebagai sapuan merek, tinta hitam untuk
+   tombol utama & section kontras, ilustrasi garis tinta, kata aksen serif miring di dalam
+   pill bergaris. Detail & pengukuran: css/theme/DESIGN.md.
+   Terang & gelap dirancang terpisah: gelap = kedalaman dari tone tinta hangat, amber tetap
+   satu-satunya warna merek (bukan invert). Kontras semua pasangan teks dihitung ≥ 4.5:1.
    Komponen hanya memakai token semantik — jangan hardcode warna.
    ============================================================ */
 
 :root {
-  /* Primitive — hitam netral (tanpa rona biru) */
-  --p-n-4: #08080a;
-  --p-n-6: #0c0c0e;
-  --p-n-10: #111113;
-  --p-n-12: #141416;
-  --p-n-17: #1b1b1e;
-  --p-n-22: #26262a;
-  --p-n-30: #34343a;
-  --p-n-50: #6f6f78;
-  --p-n-60: #8e8e97; /* teks tersier — kontras 5.9:1 di --bg */
-  --p-n-80: #b4b4bc;
-  --p-n-90: #f4f4f5;
-  --p-n-94: #eceef0;
-  --p-n-96: #f2f3f5;
-  /* Primitive — silver metalik (aksen) */
-  --p-silver-30: #3a3d43;
-  --p-silver-40: #2b2e33;
-  --p-silver-60: #9ea2aa;
-  --p-silver-80: #d5d8dd;
-  --p-silver-90: #f3f4f6;
+  /* Primitive — amber (merek) */
+  --p-amber-50: #fef5e6;
+  --p-amber-100: #fdebc8;
+  --p-amber-300: #f9c265; /* warna merek referensi */
+  --p-amber-400: #ffd488;
+  --p-amber-700: #8a5d0e; /* amber gelap untuk teks/ikon di atas krem (5.3:1) */
+  /* Primitive — tinta hangat */
+  --p-ink-4: #0d0c0a;
+  --p-ink-8: #141311;
+  --p-ink-10: #1b1916;
+  --p-ink-12: #1f1d1a;
+  --p-ink-13: #1f1f1f; /* tinta referensi */
+  --p-ink-16: #292622;
+  --p-ink-20: #322e29;
+  --p-ink-24: #3a3630;
+  --p-ink-45: #6f675a;
+  --p-ink-62: #a89e8c;
+  --p-ink-80: #d6ccbb;
+  --p-ink-95: #f6efe3;
 
-  /* Semantic — tema gelap (default) */
-  --bg: var(--p-n-6); /* surface */
-  --surface: var(--p-n-12); /* surface-container (kartu) */
-  --raised: var(--p-n-17); /* surface-container-high (chip, input, baris) */
-  --hover: var(--p-n-22); /* surface-container-highest */
-  --line: var(--p-n-30); /* outline-variant */
-  --line-2: var(--p-n-60); /* outline */
-  --fg: var(--p-n-90); /* on-surface */
-  --fg-2: var(--p-n-80); /* on-surface-variant */
-  --fg-3: var(--p-n-60);
-  --accent: var(--p-silver-80); /* primary = silver */
-  --accent-strong: var(--p-silver-90);
-  --accent-dim: var(--p-silver-30); /* primary-container */
-  --on-accent: var(--p-n-6); /* on-primary */
-  --on-accent-dim: var(--p-silver-90);
-  --tonal: var(--p-n-30); /* secondary-container */
-  --on-tonal: var(--p-n-90);
-  --ok: #7ddc95;
-  --warn: #f2c063;
-  --err: #ffb4ab;
-  --scrim: rgba(0, 0, 0, 0.62);
-  --glass: rgba(12, 12, 14, 0.82);
-  /* Kilau silver (isi tombol primer / elemen unggulan) & pendar lembut — pengganti glow biru referensi */
-  --sheen: linear-gradient(135deg, var(--p-silver-90) 0%, var(--p-silver-80) 55%, var(--p-silver-60) 100%);
-  --glow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 8px 28px -6px rgb(243 244 246 / 0.28);
-  --glow-strong: 0 0 0 1px rgb(255 255 255 / 0.1), 0 10px 40px -4px rgb(243 244 246 / 0.42);
-  /* Elevasi M3 (level 1–3) */
-  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
-  --elev-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
-  --elev-3: 0 4px 8px 3px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.3);
+  /* Semantic — tema gelap (default): "ruang tinta" */
+  --bg: var(--p-ink-8);
+  --paper: var(--p-ink-10); /* section selang-seling (pengganti krem) */
+  --surface: var(--p-ink-12); /* kartu */
+  --raised: var(--p-ink-16); /* chip, input, baris */
+  --hover: var(--p-ink-20);
+  --line: var(--p-ink-24);
+  --line-2: var(--p-ink-45);
+  --fg: var(--p-ink-95); /* 16.2:1 di --bg */
+  --fg-2: var(--p-ink-80); /* 11.7:1 */
+  --fg-3: var(--p-ink-62); /* 7.0:1 */
+  --accent: var(--p-amber-300); /* tombol utama = amber */
+  --accent-strong: var(--p-amber-400);
+  --accent-dim: #3a2f1c;
+  --on-accent: var(--p-ink-13); /* 10.2:1 di amber */
+  --on-accent-dim: #f9d99b;
+  --tonal: #2e2a24;
+  --on-tonal: var(--p-ink-95);
+  --brand: var(--p-amber-300); /* sapuan merek: pill aksen, titik, lingkaran ikon */
+  --on-brand: var(--p-ink-13);
+  --on-brand-2: #4a3a1c; /* teks sekunder di atas amber (6.8:1), sama di dua tema */
+  --brand-soft: #2a2318;
+  --brand-deep: var(--p-amber-300); /* teks/ikon amber di atas permukaan (11.4:1) */
+  /* Hero & section kontras */
+  --hero-bg: #211c13;
+  --hero-fg: var(--p-ink-95);
+  --hero-fg-2: var(--p-ink-80);
+  --hero-halo: var(--p-amber-300); /* busur matahari amber di balik ilustrasi hero — garis tinta tetap terbaca di gelap */
+  --ink-bg: var(--p-ink-4);
+  --ink-surface: var(--p-ink-12);
+  --ink-fg: var(--p-ink-95);
+  --ink-fg-2: #b8ae9c; /* 8.9:1 */
+  --ill-plate: #ece3d2; /* lembar kertas di balik ilustrasi (gelap) — garis tinta butuh alas terang */
+  --ok: #7dd69a;
+  --warn: #f2b45a;
+  --err: #ff9c8f;
+  --scrim: rgba(8, 7, 6, 0.66);
+  --glass: rgba(20, 19, 17, 0.84);
+  /* Rata, tanpa kilau/pendar: tombol isi warna polos */
+  --sheen: none;
+  --glow: none;
+  --glow-strong: 0 6px 18px -8px rgb(0 0 0 / 0.6);
+  /* Elevasi — bayangan lembut ala kartu referensi */
+  --elev-1: 0 1px 2px rgb(0 0 0 / 0.35);
+  --elev-2: 0 2px 4px rgb(0 0 0 / 0.3), 0 8px 20px -10px rgb(0 0 0 / 0.5);
+  --elev-3: 0 4px 10px rgb(0 0 0 / 0.3), 0 24px 48px -20px rgb(0 0 0 / 0.6);
   --shadow: var(--elev-3);
   color-scheme: dark;
 
-  /* Bentuk — sudut kontinu ala iOS (chip · kontrol · input · kartu · sheet) */
+  /* Bentuk — kartu referensi bersudut kecil (6–8), tombol pill, panel besar 12–16 */
   --shape-xs: 6px;
-  --shape-s: 10px;
-  --shape-m: 12px;
-  --shape-l: 18px;
-  --shape-xl: 28px;
+  --shape-s: 8px;
+  --shape-m: 10px;
+  --shape-l: 14px;
+  --shape-xl: 22px;
 
-  /* Gerak — sinematik: masuk pelan & mantap, tanpa pantulan berlebihan */
+  /* Gerak */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
   --ease-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
@@ -79,13 +96,11 @@
   --slow: 0.6s;
   --cine: 1.1s;
 
-  /* Gerak iOS — pegas fisika (ζ 0.86 halus / ζ 0.62 memantul) dalam CSS linear(); fallback cubic di bawah */
   --spring: linear(0, 0.062, 0.199, 0.358, 0.511, 0.643, 0.75, 0.832, 0.892, 0.935, 0.964, 0.983, 0.994, 1, 1.004, 1.005, 1.005, 1.004, 1.003, 1.002, 1.001, 1);
   --spring-bounce: linear(0, 0.066, 0.221, 0.411, 0.599, 0.763, 0.893, 0.985, 1.043, 1.074, 1.083, 1.079, 1.067, 1.051, 1.035, 1.021, 1.01, 1.002, 0.997, 0.994, 0.993, 0.994, 0.996, 1);
   --spring-dur: 0.5s;
 
-  /* Thumb segmented control iOS (gelap: abu sistem; terang: putih) — teks aktif selalu --fg */
-  --seg-thumb: #55585e;
+  --seg-thumb: #3a352e;
 
   /* Warna sistem iOS (gelap) — hanya untuk ubin ikon menu (AppIcon), bukan permukaan */
   --ios-red: #ff453a;
@@ -100,11 +115,10 @@
   --ios-gray: #8e8e93;
 
   /* Tata letak */
-  --wrap: 1440px;
+  --wrap: 1280px;
   --nav-h: 72px;
 }
 
-/* Browser lama tanpa linear() → kurva cubic mendekati pegas */
 @supports not (transition-timing-function: linear(0, 1)) {
   :root {
     --spring: cubic-bezier(0.2, 0.9, 0.25, 1);
@@ -112,38 +126,48 @@
   }
 }
 
-/* Tema terang — mengikuti warna sistem iOS (HIG): latar grouped #F2F2F7, kartu putih tanpa garis tebal,
-   isian abu sistem, label hitam lembut, tombol utama hitam pekat. Teks sekunder dijaga kontras ≥ 4.5:1. */
+/* Tema terang — "kertas": putih hangat + section krem, hero amber, tinta untuk tombol utama */
 html[data-theme="light"] {
-  --bg: #f2f2f7; /* systemGroupedBackground */
-  --surface: #ffffff; /* secondarySystemGroupedBackground (kartu) */
-  --raised: #eeeef0; /* systemFill di atas putih (input, chip, baris) */
-  --hover: #e5e5ea; /* systemGray5 */
-  --line: #d1d1d6; /* systemGray4 / separator */
-  --line-2: #aeaeb2; /* systemGray2 */
-  --fg: #1c1c1e; /* label */
-  --fg-2: #3a3a3c; /* label sekunder kuat */
-  --fg-3: #6c6c70; /* secondaryLabel (kontras 5:1 di putih) */
-  --accent: #1c1c1e; /* tombol utama hitam ala apple.com */
+  --bg: #fffdf8;
+  --paper: var(--p-amber-50);
+  --surface: #ffffff;
+  --raised: #fbf0dd;
+  --hover: #f5e4c6;
+  --line: #ecdcc0;
+  --line-2: #bfa77f;
+  --fg: var(--p-ink-13); /* 16.2:1 */
+  --fg-2: #3b362e; /* 11.8:1 */
+  --fg-3: #6b604e; /* 6.1:1 · 5.5:1 di --raised */
+  --accent: var(--p-ink-13); /* tombol utama tinta, seperti "Sign Up"/"Order Now" referensi */
   --accent-strong: #000000;
-  --accent-dim: #e5e5ea;
+  --accent-dim: var(--p-amber-100);
   --on-accent: #ffffff;
-  --on-accent-dim: #1c1c1e;
-  --tonal: #e9e9ee;
-  --on-tonal: #1c1c1e;
-  --ok: #248a3d; /* systemGreen versi kontras tinggi */
-  --warn: #c93400;
-  --err: #d70015;
-  --scrim: rgba(0, 0, 0, 0.32);
-  --glass: rgba(249, 249, 251, 0.8); /* bar kaca iOS */
-  --elev-1: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.05);
-  --elev-2: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.06);
-  --elev-3: 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 12px 32px -8px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --on-accent-dim: var(--p-ink-13);
+  --tonal: #f7e7cc;
+  --on-tonal: var(--p-ink-13);
+  --brand: var(--p-amber-300);
+  --on-brand: var(--p-ink-13);
+  --brand-soft: var(--p-amber-100);
+  --brand-deep: var(--p-amber-700); /* 5.7:1 di --bg */
+  --hero-bg: var(--p-amber-300);
+  --hero-fg: var(--p-ink-13); /* 10.2:1 */
+  --hero-fg-2: #4a3a1c; /* 6.8:1 */
+  --hero-halo: transparent;
+  --ink-bg: var(--p-ink-13);
+  --ink-surface: #ffffff;
+  --ink-fg: var(--p-ink-95); /* 14.4:1 */
+  --ink-fg-2: #b8ae9c; /* 7.5:1 */
+  --ill-plate: transparent;
+  --ok: #1e7a3c;
+  --warn: #a14a00;
+  --err: #c21d1d;
+  --scrim: rgba(31, 31, 31, 0.36);
+  --glass: rgba(255, 253, 248, 0.86);
+  --elev-1: 0 1px 2px rgb(60 40 10 / 0.06);
+  --elev-2: 0 1px 2px rgb(60 40 10 / 0.05), 0 10px 24px -12px rgb(60 40 10 / 0.16);
+  --elev-3: 0 2px 6px rgb(60 40 10 / 0.05), 0 28px 56px -24px rgb(60 40 10 / 0.22);
+  --glow-strong: 0 8px 20px -10px rgb(31 31 31 / 0.45);
   --seg-thumb: #ffffff;
-  --sheen: linear-gradient(135deg, #3a3a3e 0%, #1c1c1e 60%, #0c0c0e 100%);
-  --glow: 0 0 0 1px rgb(0 0 0 / 0.04), 0 8px 24px -8px rgb(0 0 0 / 0.35);
-  --glow-strong: 0 0 0 1px rgb(0 0 0 / 0.06), 0 12px 32px -6px rgb(0 0 0 / 0.4);
-  /* Warna sistem iOS (terang) */
   --ios-red: #ff3b30;
   --ios-orange: #ff9500;
   --ios-yellow: #ffcc00;

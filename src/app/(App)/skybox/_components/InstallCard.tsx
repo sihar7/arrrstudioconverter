@@ -7,7 +7,8 @@ import { ApiError, cn } from "@/lib/utils";
 import { useAppSelector } from "@/store/hooks";
 import { useT } from "@/hooks/useT";
 import { useToast } from "@/hooks/useToast";
-import CardBox, { CardHeader } from "@/components/shared/CardBox";
+import Fold from "@/components/imagetools/Fold";
+import { buttonClass } from "@/components/ui/buttonStyles";
 import { AccountPicker } from "@/components/shared/RobloxAccounts";
 import Button from "@/components/ui/Button";
 import Field, { inputClass } from "@/components/ui/Field";
@@ -161,111 +162,101 @@ export default function InstallCard({
   const uploadedCount = FACES.filter((face) => up[face]?.status === "done").length;
   const hasPending = FACES.some((face) => up[face]?.status === "pending");
 
+  // Bagian halaman (bukan kartu): upload otomatis di atas, cara manual dilipat
   return (
-    <CardBox>
-      <CardHeader title={s.install} aside={<AccountPicker />} />
+    <section id="sky-install" className="scroll-mt-24 min-w-0">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-[24px] font-medium tracking-[-0.03em] desk:text-[17px]">{s.install}</h2>
+        <AccountPicker />
+      </div>
+      <p className="mt-2 max-w-xl text-[14.5px] leading-relaxed text-fg-2 desk:text-[13px]">{s.autoUploadSub}</p>
 
-      {/* Upload otomatis */}
-      <div className="flex flex-col gap-4 border-b border-[var(--hairline)] p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 max-w-xl">
-            <p className="flex items-center gap-2 text-[15px] font-semibold">
-              <span aria-hidden="true" className={cn("size-1.5 rounded-full", hasKey ? "bg-ok" : "bg-fg-3")} />
-              {s.autoUpload}
-            </p>
-            <p className="mt-1 text-[13.5px] leading-relaxed text-fg-2">{s.autoUploadSub}</p>
-          </div>
-          {hasKey && (
-            <span className="rounded-full bg-fg/[0.07] px-3 py-1 text-[12.5px] font-medium tabular-nums text-fg-2">
-              {f(s.uploadAs, { type: roblox.creatorType === "group" ? s.creatorGroup : s.creatorUser, id: roblox.creatorId })}
-            </span>
-          )}
+      {!hasKey ? (
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-y-[1.5px] border-line py-4">
+          <p className="text-[14px] text-fg-2">{s.needKey}</p>
+          <Link href="/settings" className={buttonClass("outline", "md")}>
+            <Settings width={18} height={18} /> {s.openSettings}
+          </Link>
         </div>
-
-        {!hasKey ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded bg-fg/[0.05] px-4 py-3">
-            <p className="text-[13.5px] text-fg-2">{s.needKey}</p>
-            <Link href="/settings" className="inline-flex h-9 items-center gap-2 rounded-full bg-fg/[0.1] px-4 text-[13.5px] font-semibold hover:bg-fg/[0.15]">
-              <Settings width={16} height={16} /> {s.openSettings}
-            </Link>
-          </div>
-        ) : (
-          <>
-            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-              {FACES.map((face) => {
-                const st = up[face]?.status ?? "idle";
-                return (
-                  <li key={face} title={up[face]?.error} className="flex flex-col gap-0.5 rounded-s bg-fg/[0.05] px-3 py-2.5">
-                    <span className="font-mono text-[12px] text-fg-3">{FACE_PROP[face].replace("Skybox", "")}</span>
-                    <span className={cn("truncate text-[12.5px] font-semibold", TONE[st])}>{s.faceStatus[st]}</span>
-                  </li>
-                );
-              })}
-            </ul>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button variant="primary" icon={<Upload width={18} height={18} />} loading={busy} disabled={!faces || busy || stale} onClick={() => void uploadAll()}>
-                {busy ? f(s.uploadingN, { n: Math.min(6, uploadedCount + 1) }) : s.uploadAll}
+      ) : (
+        <div className="mt-5 flex flex-col gap-4">
+          <p className="text-[13px] tabular-nums text-fg-3">{f(s.uploadAs, { type: roblox.creatorType === "group" ? s.creatorGroup : s.creatorUser, id: roblox.creatorId })}</p>
+          <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3">
+            {FACES.map((face) => {
+              const st = up[face]?.status ?? "idle";
+              return (
+                <li key={face} title={up[face]?.error} className="flex min-h-10 items-center justify-between gap-3 border-b border-[var(--hairline)] text-[13.5px]">
+                  <span className="font-mono text-fg-2">{FACE_PROP[face].replace("Skybox", "")}</span>
+                  <span className={cn("truncate font-semibold", TONE[st])}>{s.faceStatus[st]}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button variant="primary" icon={<Upload width={18} height={18} />} loading={busy} disabled={!faces || busy || stale} onClick={() => void uploadAll()}>
+              {busy ? f(s.uploadingN, { n: Math.min(6, uploadedCount + 1) }) : s.uploadAll}
+            </Button>
+            {hasPending && !busy && (
+              <Button variant="outline" icon={<Refresh width={18} height={18} />} onClick={() => void retryPending()}>
+                {s.retryTexture}
               </Button>
-              {hasPending && !busy && (
-                <Button variant="tonal" icon={<Refresh width={18} height={18} />} onClick={() => void retryPending()}>
-                  {s.retryTexture}
-                </Button>
-              )}
-            </div>
-            <p className="text-[12.5px] leading-relaxed text-fg-3">{!faces ? s.needResult : stale ? s.staleUpload : s.scopeNote}</p>
-          </>
-        )}
-      </div>
+            )}
+          </div>
+          <p className="text-[13px] leading-relaxed text-fg-3">{!faces ? s.needResult : stale ? s.staleUpload : s.scopeNote}</p>
+        </div>
+      )}
 
-      {/* ID + script + .rbxmx */}
-      <div className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="flex flex-col gap-5">
-          <p className="caps text-fg-3">{s.manualTitle}</p>
-          <ol className="flex flex-col gap-3">
-            {s.installSteps.map((step, i) => (
-              <li key={i} className="flex gap-3 text-[14px] leading-relaxed text-fg-2">
-                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-fg/[0.08] text-[12px] font-semibold tabular-nums">
-                  {i + 1}
-                </span>
-                {step}
-              </li>
-            ))}
-          </ol>
-          <Field label={s.skyName}>
-            {({ id }) => <input id={id} className={inputClass} value={name} maxLength={50} onChange={(e) => setName(e.target.value)} />}
-          </Field>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {FACES.map((face) => (
-              <Field key={face} label={f(s.assetId, { name: FACE_PROP[face].replace("Skybox", "") })}>
-                {({ id }) => (
-                  <input
-                    id={id}
-                    inputMode="numeric"
-                    placeholder="0"
-                    className={`${inputClass} h-11 font-mono text-[14px]`}
-                    value={ids[face] ?? ""}
-                    onChange={(e) => setIds((p) => ({ ...p, [face]: parseAssetId(e.target.value) || e.target.value.replace(/\D/g, "") }))}
-                  />
-                )}
+      <div className="mt-6 border-t-[1.5px] border-line">
+        <Fold title={s.manualTitle}>
+          <div className="grid gap-6 pb-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+            <div className="flex flex-col gap-5">
+              <ol className="flex flex-col gap-3">
+                {s.installSteps.map((step, i) => (
+                  <li key={i} className="flex gap-3 text-[14px] leading-relaxed text-fg-2">
+                    <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-brand text-[12px] font-bold tabular-nums text-on-brand ring-[1.5px] ring-fg">
+                      {i + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+              <Field label={s.skyName}>
+                {({ id }) => <input id={id} className={inputClass} value={name} maxLength={50} onChange={(e) => setName(e.target.value)} />}
               </Field>
-            ))}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {FACES.map((face) => (
+                  <Field key={face} label={f(s.assetId, { name: FACE_PROP[face].replace("Skybox", "") })}>
+                    {({ id }) => (
+                      <input
+                        id={id}
+                        inputMode="numeric"
+                        placeholder="0"
+                        className={`${inputClass} h-11 font-mono text-[14px]`}
+                        value={ids[face] ?? ""}
+                        onChange={(e) => setIds((p) => ({ ...p, [face]: parseAssetId(e.target.value) || e.target.value.replace(/\D/g, "") }))}
+                      />
+                    )}
+                  </Field>
+                ))}
+              </div>
+            </div>
+            <div className="flex min-w-0 flex-col gap-3">
+              <pre className="max-h-[320px] min-h-[220px] flex-1 overflow-auto rounded-[12px] bg-ink p-4 font-mono text-[12.5px] leading-relaxed text-ink-fg-2">
+                <code>{script}</code>
+              </pre>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Button variant="primary" className="w-full" icon={copied ? <Check width={18} height={18} /> : <Copy width={18} height={18} />} onClick={() => void copy()}>
+                  {s.copyScript}
+                </Button>
+                <Button variant="outline" className="w-full" icon={<Download width={18} height={18} />} onClick={downloadRbxmx}>
+                  {s.downloadRbxmx}
+                </Button>
+              </div>
+              <p className="text-[12.5px] leading-relaxed text-fg-3">{s.rbxmxHint}</p>
+            </div>
           </div>
-        </div>
-        <div className="flex min-w-0 flex-col gap-3">
-          <pre className="max-h-[320px] min-h-[220px] flex-1 overflow-auto rounded bg-fg/[0.06] p-4 font-mono text-[12.5px] leading-relaxed text-fg-2">
-            <code>{script}</code>
-          </pre>
-          <div className="grid gap-2 sm:grid-cols-2">
-            <Button variant="tonal" className="w-full" icon={copied ? <Check width={18} height={18} /> : <Copy width={18} height={18} />} onClick={() => void copy()}>
-              {s.copyScript}
-            </Button>
-            <Button variant="ghost" className="w-full" icon={<Download width={18} height={18} />} onClick={downloadRbxmx}>
-              {s.downloadRbxmx}
-            </Button>
-          </div>
-          <p className="text-[12.5px] leading-relaxed text-fg-3">{s.rbxmxHint}</p>
-        </div>
+        </Fold>
       </div>
-    </CardBox>
+    </section>
   );
 }

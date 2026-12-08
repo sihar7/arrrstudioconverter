@@ -12,7 +12,8 @@ import AppIcon from "@/components/ui/AppIcon";
 import { NAV, type NavItem } from "./Header";
 
 /**
- * Menu navigasi HP (< xl): panel turun dari atas berisi tujuan utama + deskripsi singkat.
+ * Menu navigasi HP (< xl): kartu kertas turun dari atas berisi tujuan utama + deskripsi singkat
+ * (hover/tekan = krem, halaman aktif = titik amber bergaris tinta).
  * <dialog> modal → fokus terkunci, Esc menutup; tertutup otomatis saat pindah halaman.
  */
 export default function MobileMenu({
@@ -59,18 +60,18 @@ export default function MobileMenu({
         aria-label={t.nav.menu}
         onClose={() => setOpen(false)}
         onClick={(e) => e.target === e.currentTarget && setOpen(false)}
-        className="menu-sheet mat m-0 mt-2 w-[calc(100%-16px)] max-w-none translate-x-2 overflow-hidden rounded-l border border-line/70 bg-raised p-0 text-fg backdrop:bg-[var(--scrim)]"
+        className="menu-sheet m-0 mt-2 w-[calc(100%-16px)] max-w-none translate-x-2 overflow-hidden rounded-[10px] border border-line bg-surface p-0 text-fg shadow-[var(--elev-3)] backdrop:bg-[var(--scrim)]"
       >
-        <div className="flex items-center justify-between gap-3 border-b border-line/70 py-2 pl-5 pr-2">
-          <span className="caps text-[11px] text-fg-3">{t.nav.menu}</span>
+        <div className="flex items-center justify-between gap-3 border-b border-line py-2 pl-5 pr-2">
+          <span className="text-[13px] font-semibold text-fg-2">{t.nav.menu}</span>
           <div className="flex items-center gap-1">
             <LangToggle />
             <ThemeToggle />
             <IconButton label={t.common.close} icon={<Xmark width={18} height={18} />} onClick={() => setOpen(false)} />
           </div>
         </div>
-        {/* Daftar grouped-inset ala iOS: garis rambut dimulai setelah ikon */}
-        <ul className="m-3 overflow-hidden rounded-[14px] bg-fg/[0.045]">
+        {/* Daftar baris: garis rambut dimulai setelah ikon */}
+        <ul className="p-2">
           {items.map(({ href, key, icon: Icon, tone }, i) => {
             const active = href === activeHref;
             return (
@@ -83,7 +84,7 @@ export default function MobileMenu({
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "group relative flex min-h-[60px] items-center gap-3.5 px-3.5 py-2.5 transition-colors duration-150 active:bg-fg/[0.08]",
+                    "group relative flex min-h-[60px] items-center gap-3.5 rounded-[8px] px-3 py-2.5 transition-colors duration-150 hover:bg-raised active:bg-hover",
                     active ? "text-fg" : "text-fg-2 hover:text-fg",
                   )}
                 >
@@ -96,14 +97,12 @@ export default function MobileMenu({
                       {t.nav.desc[key as keyof typeof t.nav.desc]}
                     </span>
                   </span>
-                  <NavArrowRight
-                    width={16}
-                    height={16}
-                    className="shrink-0 text-fg-3 transition-transform duration-200 group-hover:translate-x-0.5"
-                  />
-                  <span aria-hidden="true" className="absolute bottom-0 left-[66px] right-0 h-[0.5px] bg-[var(--hairline)] group-last/row:hidden" />
-                  {/* Aktif = garis bawah (konvensi situs) */}
-                  {active && <span aria-hidden="true" className="absolute bottom-0 left-[66px] right-3.5 h-[2px] rounded-full bg-fg" />}
+                  {active ? (
+                    <span aria-hidden="true" className="ink-dot mr-1 size-2.5 shrink-0 rounded-full" />
+                  ) : (
+                    <NavArrowRight width={16} height={16} className="shrink-0 text-fg-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+                  )}
+                  <span aria-hidden="true" className="absolute bottom-0 left-[64px] right-3 h-px bg-line group-last/row:hidden" />
                 </Link>
               </li>
             );

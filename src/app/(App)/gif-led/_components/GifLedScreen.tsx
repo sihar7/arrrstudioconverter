@@ -1,16 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type DragEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Check, Copy, Lock, MediaImage, Refresh, Settings, Upload } from "iconoir-react";
+import { Check, Copy, Lock, Refresh, Settings, Upload } from "iconoir-react";
 import { useT } from "@/hooks/useT";
 import { useMeQuery } from "@/store/api/baseApi";
 import { useAppSelector } from "@/store/hooks";
 import { useToast } from "@/hooks/useToast";
 import { ApiError, cn } from "@/lib/utils";
-import PageHeader from "@/components/shared/PageHeader";
 import PageLoader from "@/components/shared/PageLoader";
-import CardBox, { CardHeader } from "@/components/shared/CardBox";
+import { buttonClass } from "@/components/ui/buttonStyles";
+import { Ill } from "@/components/imagetools/Fold";
+import { ActionBar, Drawer, DrawerGroup, ReplaceButton, Stage, Status, ToolTop, UploadHero } from "@/components/imagetools/Studio";
 import { AccountPicker } from "@/components/shared/RobloxAccounts";
 import Button from "@/components/ui/Button";
 import Segmented from "@/components/ui/Segmented";
@@ -32,11 +33,11 @@ export default function GifLedScreen() {
 
 function AdminOnly({ title, body }: { title: string; body: string }) {
   return (
-    <div className="mx-auto max-w-lg py-16 text-center">
-      <span className="mx-auto grid size-14 place-items-center rounded-l border border-line/60 bg-surface text-fg-3">
-        <Lock width={24} height={24} />
-      </span>
-      <h1 className="mt-6 font-display text-[26px] font-bold tracking-[-0.02em]">{title}</h1>
+    <div className="mx-auto flex max-w-lg flex-col items-center py-14 text-center">
+      <Ill name="icon-approve" w={192} h={192} small className="w-[112px]" />
+      <h1 className="mt-6 flex items-center gap-2 font-display text-[30px] font-medium tracking-[-0.03em]">
+        <Lock width={22} height={22} aria-hidden="true" /> {title}
+      </h1>
       <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-fg-2">{body}</p>
     </div>
   );
@@ -65,7 +66,6 @@ function Tool() {
   const [busy, setBusy] = useState(false);
   const [decoding, setDecoding] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [drag, setDrag] = useState(false);
   const alive = useRef(true);
   const decodedRef = useRef<Decoded | null>(null);
 
@@ -178,125 +178,131 @@ function Tool() {
     }
   };
 
-  const onDrop = (e: DragEvent) => {
-    e.preventDefault();
-    setDrag(false);
-    const fl = e.dataTransfer.files?.[0];
-    if (fl) void load(fl);
-  };
+  const hasError = up.some((u) => u.status === "error");
+  const doneCount = up.filter((u) => u.status === "done").length;
+
+  if (!decoded || !p) {
+    return (
+      <UploadHero
+        eyebrow={g.eyebrow}
+        title={g.title}
+        sub={g.sub}
+        cta={decoding ? g.decoding : g.choose}
+        hint={g.hint}
+        accept="image/gif"
+        busy={decoding || Boolean(decoded)}
+        steps={g.how}
+        onFiles={(files) => void load(files[0])}
+      />
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader eyebrow={g.eyebrow} title={g.title} sub={g.sub} />
+    <div className="flex flex-col">
+      <ToolTop
+        title={g.title}
+        meta={
+          <span className="block truncate">
+            {file?.name} · {f(g.planInfo, { n: p.picked.length, fps: p.fps, s: p.sheets, w: p.fw, h: p.fh })}
+          </span>
+        }
+        actions={<ReplaceButton label={g.replace} accept="image/gif" disabled={busy} onFiles={(files) => void load(files[0])} />}
+      />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-        {/* Monitor LED: pratinjau memutar SHEET hasil (persis yang tampil di Roblox) */}
-        <CardBox>
-          <CardHeader title={g.monitor} aside={p ? <span className="font-mono text-[12px] text-fg-3 tabular-nums">{f(g.planInfo, { n: p.picked.length, fps: p.fps, s: p.sheets, w: p.fw, h: p.fh })}</span> : undefined} />
-          <div className="p-5">
-            <label
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDrag(true);
-              }}
-              onDragLeave={() => setDrag(false)}
-              onDrop={onDrop}
-              className={cn(
-                "group relative block aspect-video cursor-pointer overflow-hidden rounded-[10px] bg-black ring-1 ring-inset ring-fg/[0.08] transition-shadow",
-                drag && "ring-2 ring-accent",
-              )}
-            >
-              <input type="file" accept="image/gif" className="sr-only" onChange={(e) => e.target.files?.[0] && void load(e.target.files[0])} />
-              {p && sheets.length ? (
-                <LedPlayer sheets={sheets} plan={p} fit={fit} />
-              ) : (
-                <span className="absolute inset-0 grid place-items-center text-center">
-                  <span className="flex flex-col items-center gap-3 px-6">
-                    <MediaImage width={28} height={28} className="text-white/50" />
-                    <span className="text-[15px] font-semibold text-white/85">{decoding ? g.decoding : g.drop}</span>
-                    <span className="max-w-xs text-[13px] leading-relaxed text-white/50">{g.dropSub}</span>
-                  </span>
-                </span>
-              )}
-              {/* kisi piksel LED tipis */}
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.16] [background-image:linear-gradient(rgb(0_0_0/0.9)_1px,transparent_1px),linear-gradient(90deg,rgb(0_0_0/0.9)_1px,transparent_1px)] [background-size:3px_3px]" />
-            </label>
-            {p && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <Segmented label={g.fit} size="sm" value={fit} onChange={setFit} options={[{ value: "cover", label: g.fitCover }, { value: "contain", label: g.fitContain }]} />
-                <label className="cursor-pointer text-[13px] font-semibold text-fg-2 underline-offset-4 hover:text-fg hover:underline">
-                  <input type="file" accept="image/gif" className="sr-only" onChange={(e) => e.target.files?.[0] && void load(e.target.files[0])} />
-                  {g.replace}
-                </label>
-              </div>
-            )}
-          </div>
-        </CardBox>
-
-        <div className="flex flex-col gap-6">
-          <CardBox>
-            <CardHeader title={g.settings} step={1} />
-            <div className="flex flex-col gap-4 p-5">
-              <Segmented label={g.size} value={width} onChange={setWidth} options={WIDTH_OPTS.map((w) => ({ value: w, label: w ? `${w}px` : g.auto }))} />
-              <Segmented label={g.fpsCap} value={fpsCap} onChange={setFpsCap} options={FPS_OPTS.map((v) => ({ value: v, label: `${v} fps` }))} />
-              <p className="text-[12.5px] leading-relaxed text-fg-3">{g.settingsNote}</p>
-            </div>
-          </CardBox>
-
-          <CardBox>
-            <CardHeader title={g.upload} step={2} aside={<AccountPicker />} />
-            <div className="flex flex-col gap-4 p-5">
-              {!hasKey ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded bg-fg/[0.05] px-4 py-3">
-                  <p className="text-[13.5px] text-fg-2">{g.needKey}</p>
-                  <Link href="/settings" className="inline-flex h-9 items-center gap-2 rounded-full bg-fg/[0.1] px-4 text-[13.5px] font-semibold hover:bg-fg/[0.15]">
-                    <Settings width={16} height={16} /> {g.openSettings}
-                  </Link>
-                </div>
-              ) : (
-                <>
-                  <ol className="flex flex-col gap-1.5">
-                    {sheets.map((_, i) => {
-                      const u = up[i] ?? { status: "idle" };
-                      return (
-                        <li key={i} title={u.error} className="flex items-center justify-between gap-3 rounded-s bg-fg/[0.05] px-3 py-2">
-                          <span className="font-mono text-[12.5px] text-fg-2">{f(g.sheetN, { n: i + 1, of: sheets.length })}</span>
-                          <span className={cn("truncate text-[12.5px] font-semibold", u.status === "done" ? "text-ok" : u.status === "error" ? "text-err" : "text-fg-3")}>
-                            {u.status === "done" ? u.imageId : g.status[u.status]}
-                          </span>
-                        </li>
-                      );
-                    })}
-                    {!sheets.length && <li className="text-[13px] text-fg-3">{g.needGif}</li>}
-                  </ol>
-                  <Button variant="primary" icon={up.some((u) => u.status === "error") ? <Refresh width={18} height={18} /> : <Upload width={18} height={18} />} loading={busy} disabled={!sheets.length || busy || codeOk} onClick={() => void uploadAll()}>
-                    {up.some((u) => u.status === "error") ? g.retry : g.uploadAll}
-                  </Button>
-                </>
-              )}
-            </div>
-          </CardBox>
-
-          <CardBox>
-            <CardHeader title={g.code} step={3} />
-            <div className="flex flex-col gap-3 p-5">
-              <div className={cn("break-all rounded-s px-3 py-3 font-mono text-[12.5px] leading-relaxed", codeOk ? "bg-fg/[0.07] text-fg" : "bg-fg/[0.04] text-fg-3")}>{codeOk ? code : g.codeEmpty}</div>
-              <Button variant="tonal" icon={copied ? <Check width={18} height={18} /> : <Copy width={18} height={18} />} disabled={!codeOk} onClick={() => void copy()}>
-                {copied ? g.copied : g.copy}
-              </Button>
-              <ol className="mt-1 flex flex-col gap-2">
-                {g.steps.map((s, i) => (
-                  <li key={i} className="flex gap-3 text-[13.5px] leading-relaxed text-fg-2">
-                    <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-fg/[0.08] text-[11px] font-semibold tabular-nums">
-                      {i + 1}
-                    </span>
-                    {s}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </CardBox>
+      {/* Monitor LED: pratinjau memutar SHEET hasil (persis yang tampil di Roblox) */}
+      <Stage>
+        <div className="relative mx-auto aspect-video w-full overflow-hidden rounded-[12px] bg-black ring-[1.5px] ring-[#1f1f1f] desk:rounded-[8px]">
+          {sheets.length > 0 && <LedPlayer sheets={sheets} plan={p} fit={fit} />}
+          {/* kisi piksel LED tipis */}
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-[0.16] [background-image:linear-gradient(rgb(0_0_0/0.9)_1px,transparent_1px),linear-gradient(90deg,rgb(0_0_0/0.9)_1px,transparent_1px)] [background-size:3px_3px]" />
         </div>
+      </Stage>
+
+      <ActionBar
+        status={
+          !hasKey ? (
+            <Status tone="warn">{g.needKey}</Status>
+          ) : codeOk ? (
+            <Status tone="ok">{g.ready}</Status>
+          ) : busy ? (
+            <Status tone="busy">{f(g.uploadingN, { n: Math.min(sheets.length, doneCount + 1), of: sheets.length })}</Status>
+          ) : hasError ? (
+            <Status tone="warn">{g.someFailed}</Status>
+          ) : (
+            <Status>{f(g.sheetsReady, { n: sheets.length })}</Status>
+          )
+        }
+      >
+        {!hasKey ? (
+          <Link href="/settings" className={buttonClass("primary", "lg")}>
+            <Settings width={18} height={18} /> {g.openSettings}
+          </Link>
+        ) : codeOk ? (
+          <Button variant="primary" size="lg" icon={copied ? <Check width={18} height={18} /> : <Copy width={18} height={18} />} onClick={() => void copy()}>
+            {copied ? g.copied : g.copy}
+          </Button>
+        ) : (
+          <Button variant="primary" size="lg" icon={hasError ? <Refresh width={18} height={18} /> : <Upload width={18} height={18} />} loading={busy} disabled={!sheets.length} onClick={() => void uploadAll()}>
+            {hasError ? g.retry : g.uploadAll}
+          </Button>
+        )}
+      </ActionBar>
+
+      <Drawer title={t.imgtools.drawer} meta={`${width ? `${width}px` : g.auto} · ${fpsCap} fps`}>
+        <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+          <DrawerGroup title={g.settings}>
+            <div className="flex flex-col gap-2">
+              <p className="text-[13px] font-medium text-fg-2">{g.size}</p>
+              <Segmented label={g.size} value={width} onChange={setWidth} options={WIDTH_OPTS.map((w) => ({ value: w, label: w ? `${w}px` : g.auto }))} />
+            </div>
+            <div className="flex flex-col gap-2">
+              <p className="text-[13px] font-medium text-fg-2">{g.fpsCap}</p>
+              <Segmented label={g.fpsCap} value={fpsCap} onChange={setFpsCap} options={FPS_OPTS.map((v) => ({ value: v, label: `${v} fps` }))} />
+            </div>
+            <p className="text-[13px] leading-relaxed text-fg-3">{g.settingsNote}</p>
+          </DrawerGroup>
+          <DrawerGroup title={g.fit}>
+            <Segmented label={g.fit} value={fit} onChange={setFit} options={[{ value: "cover", label: g.fitCover }, { value: "contain", label: g.fitContain }]} />
+            <p className="text-[13px] leading-relaxed text-fg-3">{g.dropSub}</p>
+          </DrawerGroup>
+        </div>
+      </Drawer>
+
+      {/* Upload per sheet + kode — bagian halaman, bukan kartu bertumpuk */}
+      <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] desk:mt-8 desk:gap-6">
+        <section className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-[24px] font-medium tracking-[-0.03em] desk:text-[17px]">{g.upload}</h2>
+            <AccountPicker />
+          </div>
+          <ol className="mt-4">
+            {sheets.map((_, i) => {
+              const u = up[i] ?? { status: "idle" };
+              return (
+                <li key={i} title={u.error} className="flex min-h-11 items-center justify-between gap-3 border-b border-[var(--hairline)] text-[13.5px]">
+                  <span className="font-mono text-fg-2">{f(g.sheetN, { n: i + 1, of: sheets.length })}</span>
+                  <span className={cn("truncate font-semibold", u.status === "done" ? "text-ok" : u.status === "error" ? "text-err" : "text-fg-3")}>
+                    {u.status === "done" ? u.imageId : g.status[u.status]}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+        <section className="min-w-0 rounded-[18px] bg-ink p-5 text-ink-fg sm:p-7 desk:rounded-[12px] desk:p-4">
+          <h2 className="font-display text-[20px] font-medium tracking-[-0.02em] desk:text-[15px]">{g.code}</h2>
+          <p className={cn("mt-4 select-all break-all font-mono text-[12.5px] leading-relaxed", codeOk ? "text-ink-fg" : "text-ink-fg-2")}>{codeOk ? code : g.codeEmpty}</p>
+          <ol className="mt-5 flex flex-col gap-2.5 border-t border-white/10 pt-5">
+            {g.steps.map((st, i) => (
+              <li key={i} className="flex gap-3 text-[13.5px] leading-relaxed text-ink-fg-2">
+                <span aria-hidden="true" className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-brand text-[11px] font-bold tabular-nums text-on-brand">
+                  {i + 1}
+                </span>
+                {st}
+              </li>
+            ))}
+          </ol>
+        </section>
       </div>
     </div>
   );

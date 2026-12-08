@@ -47,9 +47,24 @@
   --color-warn: var(--warn);
   --color-err: var(--err);
 
-  /* Font dibundel (app/layout.tsx): Inter Tight isi · Sora judul · IBM Plex Mono label/tombol; fallback font sistem */
-  --font-sans: var(--font-inter-tight), system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-sora), var(--font-inter-tight), system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --color-paper: var(--paper);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-on-brand-2: var(--on-brand-2);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-deep: var(--brand-deep);
+  --color-hero: var(--hero-bg);
+  --color-hero-fg: var(--hero-fg);
+  --color-hero-fg-2: var(--hero-fg-2);
+  --color-ink: var(--ink-bg);
+  --color-ink-surface: var(--ink-surface);
+  --color-ink-fg: var(--ink-fg);
+  --color-ink-fg-2: var(--ink-fg-2);
+
+  /* Font dibundel (app/layout.tsx): Hanken Grotesk judul & isi · Fraunces italic kata aksen · Plex Mono ID teknis */
+  --font-sans: var(--font-hanken), system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-hanken), system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
   /* Skala bentuk iOS: rounded-xs (6) · rounded-s (10) · rounded (12) · rounded-l (20) · rounded-xl (28) */

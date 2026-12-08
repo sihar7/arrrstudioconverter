@@ -42,14 +42,14 @@ export default function Segmented<T extends string | number>({ label, value, opt
       role="radiogroup"
       aria-label={label}
       onKeyDown={onKey}
-      className={cn("relative grid rounded-[11px] bg-fg/[0.08] p-[2px] desk:rounded-[8px]", className)}
+      className={cn("relative grid rounded-full border border-line bg-raised p-[3px] desk:rounded-[9px]", className)}
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       <span
         aria-hidden="true"
-        // Thumb iOS: abu sistem (gelap) / putih (terang) ber-bayangan, meluncur dengan pegas
-        className="absolute inset-y-[2px] left-[2px] rounded-[9px] bg-[var(--seg-thumb)] desk:rounded-[6px] shadow-[0_3px_8px_rgba(0,0,0,0.12),0_3px_1px_rgba(0,0,0,0.04),0_0_0_0.5px_rgba(0,0,0,0.04)] transition-transform duration-[var(--spring-dur)] ease-[var(--spring-bounce)]"
-        style={{ width: `calc((100% - 4px) / ${options.length})`, transform: `translateX(${idx * 100}%)` }}
+        // Thumb kertas: putih bergaris tinta (terang) / tinta terang bergaris halus (gelap), meluncur dengan pegas
+        className="absolute inset-y-[3px] left-[3px] rounded-full bg-[var(--seg-thumb)] shadow-[inset_0_0_0_1px_var(--line-2),0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-[var(--spring-dur)] ease-[var(--spring)] light:shadow-[inset_0_0_0_1.5px_var(--fg),0_1px_2px_rgb(60_40_10/0.08)] desk:rounded-[7px]"
+        style={{ width: `calc((100% - 6px) / ${options.length})`, transform: `translateX(${idx * 100}%)` }}
       />
       {options.map((o, i) => {
         const active = o.value === value;
@@ -66,10 +66,10 @@ export default function Segmented<T extends string | number>({ label, value, opt
             disabled={o.disabled}
             onClick={() => onChange(o.value)}
             className={cn(
-              "relative z-10 cursor-pointer truncate rounded-[9px] px-2 font-semibold transition-colors duration-200 active:opacity-60 disabled:cursor-not-allowed disabled:opacity-35",
-              "desk:rounded-[6px]",
+              "relative z-10 cursor-pointer truncate rounded-full px-2 transition-colors duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-35",
+              "desk:rounded-[7px]",
               size === "md" ? "h-9 text-[13.5px] desk:h-7 desk:text-[12.5px]" : "h-7 text-[12.5px] desk:h-6 desk:text-[12px]",
-              active ? "text-fg" : "text-fg-2 hover:text-fg",
+              active ? "font-semibold text-fg" : "font-medium text-fg-3 hover:text-fg",
             )}
           >
             {o.label}

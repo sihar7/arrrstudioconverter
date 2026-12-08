@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
+import { buttonClass } from "@/components/ui/buttonStyles";
 
 // Tur onboarding (coach marks): layar digelapkan, satu bagian disorot, balon penjelasan + Kembali/Lanjut.
 // Pasang hanya saat terbuka ({open && <ProductTour/>}) → selalu mulai dari langkah 1. Target = id elemen di halaman. Satu set listener (scroll/resize/keydown) per tur terbuka, dibersihkan saat ditutup.
@@ -122,13 +123,13 @@ export default function ProductTour({ steps, open, onClose, labels }: { steps: T
       {/* Sorotan: bayangan raksasa menggelapkan sekeliling, lubangnya = target */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed rounded-[18px] ring-2 ring-fg/50 transition-[top,left,width,height] duration-300 ease-[var(--ease)] motion-reduce:transition-none"
+        className="pointer-events-none fixed rounded-[14px] ring-2 ring-brand transition-[top,left,width,height] duration-300 ease-[var(--ease)] motion-reduce:transition-none"
         style={{ ...(box ?? { top: -9999, left: -9999, width: 0, height: 0 }), boxShadow: "0 0 0 9999px rgb(0 0 0 / 0.66)" }}
       />
       <div
         ref={popRef}
         className={cn(
-          "fixed rounded-[16px] border border-fg/10 bg-raised p-4 text-fg shadow-[var(--elev-3)] transition-[top,left,opacity] duration-300 ease-[var(--ease)] motion-reduce:transition-none",
+          "toast-paper fixed p-4 pl-5 transition-[top,left,opacity] duration-300 ease-[var(--ease)] motion-reduce:transition-none",
           pop ? "opacity-100" : "opacity-0",
         )}
         style={pop ?? { top: 0, left: 16, width: Math.min(360, (typeof window !== "undefined" ? window.innerWidth : 392) - 32) }}
@@ -137,14 +138,14 @@ export default function ProductTour({ steps, open, onClose, labels }: { steps: T
           {/* Titik progres: langkah sekarang memanjang */}
           <span className="flex items-center gap-1.5" aria-label={labels.counter(i + 1, steps.length)}>
             {steps.map((s, n) => (
-              <span key={s.target + n} aria-hidden="true" className={cn("h-1.5 rounded-full transition-[width,background-color] duration-300", n === i ? "w-5 bg-fg" : "w-1.5 bg-fg/25")} />
+              <span key={s.target + n} aria-hidden="true" className={cn("h-1.5 rounded-full transition-[width,background-color] duration-300", n === i ? "ink-dot w-5" : n < i ? "w-1.5 bg-fg-3" : "w-1.5 bg-line-2")} />
             ))}
           </span>
-          <button type="button" onClick={onClose} className="cursor-pointer rounded-full px-2 py-1 text-[12.5px] text-fg-3 hover:text-fg">
+          <button type="button" onClick={onClose} className="min-h-9 cursor-pointer rounded-full px-2.5 text-[12.5px] font-medium text-fg-3 hover:bg-raised hover:text-fg">
             {labels.skip}
           </button>
         </div>
-        <p id="tour-title" className="mt-3 font-display text-[18px] font-bold leading-snug">
+        <p id="tour-title" className="mt-3 font-display text-[18px] font-semibold leading-snug tracking-[-0.02em]">
           {step.title}
         </p>
         <p id="tour-body" className="mt-1.5 text-[13.5px] leading-relaxed text-fg-2">
@@ -154,7 +155,7 @@ export default function ProductTour({ steps, open, onClose, labels }: { steps: T
           <span className="font-mono text-[11.5px] tabular-nums text-fg-3">{labels.counter(i + 1, steps.length)}</span>
           <span className="flex gap-2">
             {i > 0 && (
-              <button type="button" onClick={() => go(-1)} className="h-10 cursor-pointer rounded-full px-4 text-[13.5px] font-semibold text-fg-2 hover:bg-fg/[0.07] hover:text-fg">
+              <button type="button" onClick={() => go(-1)} className={buttonClass("subtle", "sm", "h-10")}>
                 {labels.back}
               </button>
             )}
@@ -162,7 +163,7 @@ export default function ProductTour({ steps, open, onClose, labels }: { steps: T
               ref={nextRef}
               type="button"
               onClick={() => go(1)}
-              className="h-10 cursor-pointer rounded-full bg-fg px-5 text-[13.5px] font-semibold text-bg transition-transform active:scale-95"
+              className={buttonClass("primary", "sm", "h-10 px-5")}
             >
               {last ? labels.done : labels.next}
             </button>
