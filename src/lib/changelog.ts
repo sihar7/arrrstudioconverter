@@ -14,6 +14,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-24-audio-public",
+    date: "2026-12-24",
+    text: {
+      id: {
+        title: "Jadikan audio publik, dengan alasan yang jelas",
+        body: [
+          "Tombol Publik kini mengirim audio ke Creator Store dan menampilkan alasan asli dari Roblox kalau ditolak, misalnya akun belum terverifikasi atau persetujuan audio belum diterima.",
+          "Supaya bisa, tambahkan izin “Creator Store” (Read & Write) ke API key kamu di Creator Dashboard.",
+        ],
+      },
+      en: {
+        title: "Make audio public, with clear reasons",
+        body: [
+          "The Public option now sends audio to the Creator Store and shows Roblox's real reason when it is refused, such as an unverified account or audio agreements not yet accepted.",
+          "To use it, add the “Creator Store” permission (Read & Write) to your API key in Creator Dashboard.",
+        ],
+      },
+    },
+  },
+  {
     id: "2026-12-09-studio-kertas",
     date: "2026-12-09",
     text: {
